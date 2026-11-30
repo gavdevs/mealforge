@@ -23,6 +23,7 @@ class GroceryStore(
     private val client: MealforgeClient,
     private val scope: CoroutineScope,
     initial: GroceryState = GroceryState(),
+    private val cache: ReadCache? = null,
 ) {
     private val lock = Any()
     private val mutableState = MutableStateFlow(initial.copy(isStale = initial.plan != null))
@@ -41,6 +42,7 @@ class GroceryStore(
             isStale = state.value.plan != null,
         )
         launchRequest {
+            restoreCached(token)
             try {
                 val plan = client.activePlan()
                 check(plan == null || (plan.planId > 0 && plan.status == "active")) {
@@ -48,6 +50,8 @@ class GroceryStore(
                 }
                 val items = if (plan == null) emptyList() else client.groceryItems(plan.planId)
                 if (plan != null) validateItems(items, plan.planId)
+                cache?.saveActivePlan(plan)
+                if (plan != null) cache?.saveGroceries(plan.planId, items)
                 publish(token) { GroceryState(plan = plan, items = items) }
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -125,6 +129,7 @@ class GroceryStore(
                     }
                     latest.copy(items = rows)
                 }
+                persist(token)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
@@ -142,6 +147,7 @@ class GroceryStore(
                     error = error.message ?: "Grocery change failed. Refresh before retrying.",
                     isStale = reconciled == null,
                 ) }
+                if (reconciled != null) persist(token)
             } finally {
                 publish(token) { it.copy(
                     adding = if (itemId == null) false else it.adding,
@@ -149,6 +155,29 @@ class GroceryStore(
                 ) }
             }
         }
+    }
+
+    private suspend fun restoreCached(token: Long) {
+        val cache = cache ?: return
+        val planRead = cache.activePlan() ?: return
+        val plan = planRead.value
+        if (plan == null) {
+            publish(token) { GroceryState(loading = true, isStale = true) }
+            return
+        }
+        if (plan.planId <= 0 || plan.status != "active") return
+        val items = cache.groceries(plan.planId)?.value.orEmpty()
+        if (items.any { it.planId != plan.planId }) return
+        publish(token) { GroceryState(plan = plan, items = items, loading = true, isStale = true) }
+    }
+
+    private suspend fun persist(token: Long) {
+        val cache = cache ?: return
+        val snapshot = synchronized(lock) {
+            if (!stopped && token == generation && !state.value.isStale) state.value else null
+        } ?: return
+        cache.saveActivePlan(snapshot.plan)
+        snapshot.plan?.let { cache.saveGroceries(it.planId, snapshot.items) }
     }
 
     private fun validateItems(items: List<GroceryItem>, planId: Int) {

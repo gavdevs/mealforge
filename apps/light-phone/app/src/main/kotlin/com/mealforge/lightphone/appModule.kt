@@ -1,23 +1,10 @@
 package com.mealforge.lightphone
 
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.serialization.Serializable
 
-@Serializable
-data class CachedGroceries(
-    val serverUrl: String,
-    val savedAt: Long,
-    val plan: ActivePlan?,
-    val items: List<GroceryItem>,
-)
-
-class AppModule(serverUrl: String, scope: CoroutineScope, cached: CachedGroceries? = null) : AutoCloseable {
+class AppModule(serverUrl: String, scope: CoroutineScope, cache: ReadCache? = null) : AutoCloseable {
     val client = MealforgeClient(serverUrl)
-    val groceries = GroceryStore(
-        client,
-        scope,
-        GroceryState(plan = cached?.plan, items = cached?.items ?: emptyList(), isStale = cached != null),
-    )
+    val groceries = GroceryStore(client, scope, cache = cache)
 
     override fun close() {
         groceries.stop()

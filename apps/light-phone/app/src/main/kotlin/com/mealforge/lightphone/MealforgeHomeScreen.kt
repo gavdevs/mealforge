@@ -68,14 +68,15 @@ class MealforgeHomeScreen(activity: SealedLightActivity) : NativeScreen<Unit>(ac
             workspace?.close()
             val client = MealforgeClient(url)
             val navigation = WebViewNavigation()
+            val cache = ReadCache(lightContext.dataStore, url)
             workspace = Workspace(url, client, navigation,
                 PlansPanel(client, scope,
                     openPlan = { id -> navigateTo({ PlanDetailScreen(it, url, id) }) { selectSection(it) } },
                     openRecipe = { id -> navigateTo({ RecipeDetailScreen(it, url, id) }) { selectSection(it) } },
-                    editText = editText, onFilter = navigation::selectPlans),
+                    editText = editText, onFilter = navigation::selectPlans, cache = cache),
                 RecipesPanel(client, scope,
                     openRecipe = { id -> navigateTo({ RecipeDetailScreen(it, url, id) }) { selectSection(it) } },
-                    editText = editText),
+                    editText = editText, cache = cache),
                 GroceryPanel(url, scope, lightContext.dataStore, editText))
         }
         settings.value = false

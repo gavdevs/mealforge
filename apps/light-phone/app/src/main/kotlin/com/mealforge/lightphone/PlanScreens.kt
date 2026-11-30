@@ -32,19 +32,21 @@ import kotlinx.coroutines.launch
 internal val MEAL_LABELS = linkedMapOf(
     "breakfast" to "Breakfast", "lunch" to "Lunch", "dinner" to "Dinner", "snack" to "Snacks",
 )
-internal enum class PlanListKind(val title: String, val status: String?) {
+enum class PlanListKind(val title: String, val status: String?) {
     Active("Active", "active"), Upcoming("Upcoming", "upcoming"),
     Completed("Completed", "completed"), Favorites("Favorites", null),
 }
 private data class PlanListRead(
     val plans: List<ActivePlan> = emptyList(), val loading: Boolean = true,
     val error: String? = null, val hasActive: Boolean = false, val activating: Int? = null,
+    val isStale: Boolean = false,
 )
 
 internal class PlansPanel(
     private val client: MealforgeClient, private val scope: CoroutineScope,
     private val openPlan: (Int) -> Unit, private val openRecipe: (Int) -> Unit,
     private val editText: EditNativeText, private val onFilter: (PlanListKind) -> Unit,
+    private val cache: ReadCache? = null,
 ) : MealforgePanel {
     private val kind = MutableStateFlow(PlanListKind.Active)
     private val read = MutableStateFlow(PlanListRead())
@@ -73,8 +75,11 @@ internal class PlansPanel(
         request?.cancel()
         activeContent?.hide()
         val selected = kind.value
-        read.value = read.value.copy(loading = true, activating = null)
+        read.value = read.value.copy(loading = true, activating = null, error = null)
         request = scope.launch {
+            cachedRead(selected)?.let { cached ->
+                if (token == generation && visible) read.value = cached
+            }
             try {
                 val active = if (selected == PlanListKind.Active) client.activePlan() else null
                 val plans = when {
@@ -83,9 +88,11 @@ internal class PlansPanel(
                     else -> client.plans(status = selected.status, favoritesOnly = selected == PlanListKind.Favorites)
                 }
                 if (token != generation || !visible) return@launch
+                cache?.savePlanList(selected, plans)
+                if (selected == PlanListKind.Active) cache?.saveActivePlan(active)
                 if (active != null) {
                     if (activeContent?.planId != active.planId) {
-                        activeContent = PlanContent(client, scope, active.planId, openRecipe, editText, ::refresh)
+                        activeContent = PlanContent(client, scope, active.planId, openRecipe, editText, ::refresh, cache)
                     }
                     activeContent?.show()
                 }
@@ -98,10 +105,26 @@ internal class PlansPanel(
         }
     }
 
+    private suspend fun cachedRead(selected: PlanListKind): PlanListRead? {
+        val cache = cache ?: return null
+        if (selected != PlanListKind.Active) {
+            val plans = cache.planList(selected)?.value ?: return null
+            return PlanListRead(plans, loading = true, isStale = true)
+        }
+        val active = cache.activePlan() ?: return null
+        val plan = active.value
+        if (plan != null) {
+            return PlanListRead(listOf(plan), loading = true, hasActive = true, isStale = true)
+        }
+        val plans = cache.planList(PlanListKind.Active)?.value.orEmpty()
+        return PlanListRead(plans, loading = true, hasActive = false, isStale = true)
+    }
+
     private fun activate(plan: ActivePlan) {
-        if (read.value.loading || read.value.activating != null || read.value.error != null) return
+        if (read.value.loading || read.value.isStale || read.value.activating != null ||
+            read.value.error != null) return
         val token = generation
-        val store = PlanStore(client, scope, plan.planId)
+        val store = PlanStore(client, scope, plan.planId, cache)
         activationStore = store
         read.value = read.value.copy(activating = plan.planId, error = null)
         activation = scope.launch {
@@ -135,10 +158,11 @@ internal class PlansPanel(
             }
         }
         if (state.loading) BodyText("Loading your plan...", secondary = true)
-        state.error?.let { BodyText(it); BodyText("Last read only. Refresh before changing plans.", true) }
+        state.error?.let { BodyText(it) }
+        if (state.isStale) BodyText("Last read only. Refresh before changing plans.", true)
         if (!state.loading && state.error == null && selected == PlanListKind.Active && state.hasActive) {
             activeContent?.Content()
-        } else if (!state.loading && (state.error == null || state.plans.isNotEmpty())) {
+        } else if (state.plans.isNotEmpty() || (!state.loading && state.error == null)) {
             if (selected == PlanListKind.Active && !state.hasActive) {
                 SectionHeading("No active meal plan")
                 BodyText(if (state.plans.isEmpty()) "Plan meals with your assistant in chat. Push a plan and it lands here, grocery list included."
@@ -159,7 +183,8 @@ internal class PlansPanel(
                 PlanCardView(plan, onOpen = { openPlan(plan.planId) })
                 if (selected == PlanListKind.Active && !state.hasActive) ActionButton(
                     if (state.activating == plan.planId) "Activating..." else "Set active",
-                    state.activating == null && state.error == null, modifier = Modifier.fillMaxWidth(),
+                    state.activating == null && !state.isStale && state.error == null,
+                    modifier = Modifier.fillMaxWidth(),
                 ) { activate(plan) }
             }
         }
@@ -193,9 +218,11 @@ internal class PlanDetailScreen(
     activity: SealedLightActivity, private val url: String, planId: Int,
 ) : NativeScreen<MainSection>(activity) {
     private val client = MealforgeClient(url)
+    private val cache = ReadCache(lightContext.dataStore, url)
     private val content = PlanContent(client, scope, planId,
         openRecipe = { id -> navigateTo({ RecipeDetailScreen(it, url, id) }) { goBack(it) } },
-        editText = { title, initial, onSubmit -> navigateTo({ TextEditorScreen(it, title, initial) }, onSubmit) })
+        editText = { title, initial, onSubmit -> navigateTo({ TextEditorScreen(it, title, initial) }, onSubmit) },
+        cache = cache)
 
     override fun willShow() { content.show() }
     override fun willHide() { content.hide(); super.willHide() }
@@ -210,9 +237,9 @@ private data class PlanEdit(val editing: Boolean = false, val draft: String = ""
 internal class PlanContent(
     private val client: MealforgeClient, private val scope: CoroutineScope, val planId: Int,
     private val openRecipe: (Int) -> Unit, private val editText: EditNativeText,
-    private val onStatusChanged: (() -> Unit)? = null,
+    private val onStatusChanged: (() -> Unit)? = null, private val cache: ReadCache? = null,
 ) : MealforgePanel {
-    private val store = PlanStore(client, scope, planId)
+    private val store = PlanStore(client, scope, planId, cache)
     val state get() = store.state
     private val edit = MutableStateFlow(PlanEdit())
     private val metadata = MutableStateFlow<Map<Int, RecipeSummary>>(emptyMap())

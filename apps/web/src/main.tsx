@@ -1,7 +1,12 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { createRouter, RouterProvider } from '@tanstack/react-router';
-import React, { useState } from 'react';
+import React from 'react';
 import ReactDOM from 'react-dom/client';
+import {
+  createAppQueryClient,
+  restoreQueryCache,
+  startQueryCachePersistence,
+} from './lib/queryCache';
 import { createTRPCClient, trpc } from './lib/trpc';
 import { routeTree } from './routeTree.gen';
 
@@ -15,10 +20,10 @@ declare module '@tanstack/react-router' {
   }
 }
 
-function App(): React.ReactElement {
-  const [queryClient] = useState(() => new QueryClient());
-  const [trpcClient] = useState(() => createTRPCClient());
+const queryClient = createAppQueryClient();
+const trpcClient = createTRPCClient();
 
+function App(): React.ReactElement {
   return (
     <trpc.Provider client={trpcClient} queryClient={queryClient}>
       <QueryClientProvider client={queryClient}>
@@ -28,10 +33,21 @@ function App(): React.ReactElement {
   );
 }
 
-const rootElement = document.getElementById('root');
-if (!rootElement) throw new Error('missing #root element');
-ReactDOM.createRoot(rootElement).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>,
-);
+async function bootstrap(): Promise<void> {
+  try {
+    await restoreQueryCache(queryClient);
+  } catch {
+    // Render against the network; persistence is best effort.
+  }
+  startQueryCachePersistence(queryClient);
+
+  const rootElement = document.getElementById('root');
+  if (!rootElement) throw new Error('missing #root element');
+  ReactDOM.createRoot(rootElement).render(
+    <React.StrictMode>
+      <App />
+    </React.StrictMode>,
+  );
+}
+
+void bootstrap();

@@ -18,12 +18,14 @@ import kotlinx.coroutines.launch
 
 private data class RecipeFilters(val query: String = "", val favorites: Boolean = true, val mealType: String? = null)
 private data class RecipeListRead(
-    val items: List<RecipeSummary> = emptyList(), val loading: Boolean = true, val error: String? = null,
+    val items: List<RecipeSummary> = emptyList(), val loading: Boolean = true,
+    val error: String? = null, val isStale: Boolean = false,
 )
 
 internal class RecipesPanel(
     private val client: MealforgeClient, private val scope: CoroutineScope,
     private val openRecipe: (Int) -> Unit, private val editText: EditNativeText,
+    private val cache: ReadCache? = null,
 ) : MealforgePanel {
     private val filters = MutableStateFlow(RecipeFilters())
     private val read = MutableStateFlow(RecipeListRead())
@@ -52,8 +54,15 @@ internal class RecipesPanel(
         val selected = filters.value
         read.value = if (clear) RecipeListRead() else read.value.copy(loading = true, error = null)
         request = scope.launch {
+            val query = selected.query.takeIf { it.isNotEmpty() }
+            cache?.recipeList(query, selected.favorites, selected.mealType)?.let { cached ->
+                if (token == generation && visible) {
+                    read.value = RecipeListRead(cached.value, loading = true, isStale = true)
+                }
+            }
             try {
-                val items = client.recipes(selected.query.takeIf { it.isNotEmpty() }, selected.favorites, selected.mealType)
+                val items = client.recipes(query, selected.favorites, selected.mealType)
+                cache?.saveRecipeList(query, selected.favorites, selected.mealType, items)
                 if (token == generation && visible) {
                     read.value = RecipeListRead(items, loading = false)
                     favorites.resume()
@@ -74,7 +83,7 @@ internal class RecipesPanel(
     }
 
     private fun toggle(id: Int) {
-        if (!visible || read.value.loading || read.value.error != null) return
+        if (!visible || read.value.loading || read.value.isStale || read.value.error != null) return
         val job = favorites.toggle(id) ?: return
         scope.launch {
             job.join()
@@ -104,7 +113,8 @@ internal class RecipesPanel(
             }
         }
         if (state.loading) BodyText("Loading recipes...", true)
-        state.error?.let { BodyText(it); BodyText("Last read only. Refresh before changing favorites.", true) }
+        state.error?.let { BodyText(it) }
+        if (state.isStale) BodyText("Last read only. Refresh before changing favorites.", true)
         actions.error?.let { BodyText(it) }
         if (!state.loading && state.error == null && state.items.isEmpty()) {
             SectionHeading(when {
@@ -121,7 +131,8 @@ internal class RecipesPanel(
         state.items.forEach { recipe ->
             RecipeCardView(recipe.title, recipe.prepMinutes, recipe.cookMinutes, recipe.tags, recipe.isFavorite,
                 onOpen = { openRecipe(recipe.id) }, onFavorite = { toggle(recipe.id) },
-                pending = recipe.id in actions.pendingIds, enabled = !state.loading && state.error == null)
+                pending = recipe.id in actions.pendingIds,
+                enabled = !state.loading && !state.isStale && state.error == null)
         }
         ActionButton("Refresh", !state.loading && actions.pendingIds.isEmpty()) { reload() }
     }

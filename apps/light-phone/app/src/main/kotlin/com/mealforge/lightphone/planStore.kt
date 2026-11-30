@@ -17,7 +17,12 @@ data class PlanState(
     val isStale: Boolean = false,
 )
 
-class PlanStore(private val client: MealforgeClient, private val scope: CoroutineScope, private val planId: Int) {
+class PlanStore(
+    private val client: MealforgeClient,
+    private val scope: CoroutineScope,
+    private val planId: Int,
+    private val cache: ReadCache? = null,
+) {
     private val lock = Any()
     private val mutable = MutableStateFlow(PlanState())
     val state: StateFlow<PlanState> = mutable.asStateFlow()
@@ -33,9 +38,14 @@ class PlanStore(private val client: MealforgeClient, private val scope: Coroutin
         val token = generation
         mutable.value = state.value.copy(loading = true, pending = false, error = null, isStale = state.value.plan != null)
         launchRequest {
+            val cached = cache?.plan(planId)
+            if (cached != null && valid(cached.value)) {
+                publish(token) { it.copy(plan = cached.value, loading = true, isStale = true) }
+            }
             try {
                 val plan = client.plan(planId)
                 validate(plan)
+                if (plan == null) cache?.removePlan(planId) else cache?.savePlan(plan)
                 publish(token) { PlanState(plan = plan, error = interruptionNotice()) }
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -90,6 +100,7 @@ class PlanStore(private val client: MealforgeClient, private val scope: Coroutin
             try {
                 val result = action()
                 validate(result)
+                cache?.savePlan(result)
                 publish(token) {
                     interrupted = false
                     PlanState(plan = result)
@@ -106,6 +117,7 @@ class PlanStore(private val client: MealforgeClient, private val scope: Coroutin
                     readSucceeded = false
                     null
                 }
+                if (readSucceeded && confirmed != null) cache?.savePlan(confirmed)
                 publish(token) { it.copy(
                     plan = if (readSucceeded) confirmed else it.plan,
                     error = "${error.message ?: "Plan change failed."} Check the current state before retrying; the change may have reached the server.",
@@ -121,11 +133,12 @@ class PlanStore(private val client: MealforgeClient, private val scope: Coroutin
         if (interrupted) "Previous change interrupted. It may have reached the server. Check the refreshed state before retrying." else null
 
     private fun validate(plan: ActivePlan?) {
-        check(plan == null || (plan.planId == planId &&
-            (plan.status == "active" || plan.status == "upcoming" || plan.status == "completed"))) {
-            "MealForge returned a different or invalid plan."
-        }
+        check(plan == null || valid(plan)) { "MealForge returned a different or invalid plan." }
     }
+
+    private fun valid(plan: ActivePlan): Boolean =
+        plan.planId == planId &&
+            (plan.status == "active" || plan.status == "upcoming" || plan.status == "completed")
 
     private fun publish(token: Long, update: (PlanState) -> PlanState) = synchronized(lock) {
         if (!stopped && generation == token) mutable.value = update(state.value)

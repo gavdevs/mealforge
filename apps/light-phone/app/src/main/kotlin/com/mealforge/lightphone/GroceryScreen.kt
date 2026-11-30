@@ -22,8 +22,6 @@ import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.stringPreferencesKey
 import com.thelightphone.sdk.ui.LightText
 import com.thelightphone.sdk.ui.LightTextField
 import com.thelightphone.sdk.ui.LightTextVariant
@@ -34,19 +32,13 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.serialization.decodeFromString
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
 
 internal val STORE_SECTIONS = linkedMapOf(
     "produce" to "Produce", "meat-seafood" to "Meat & Seafood", "dairy-eggs" to "Dairy & Eggs",
     "bakery" to "Bakery", "pantry" to "Pantry", "frozen" to "Frozen", "spices" to "Spices",
     "beverages" to "Beverages", "other" to "Other",
 )
-private val GROCERY_CACHE = stringPreferencesKey("mealforge_last_groceries")
-private const val MAX_CACHE_CHARS = 64_000
 private data class GroceryDraft(
     val name: String = "", val section: String = "other", val planId: Int? = null,
     val interrupted: Boolean = false,
@@ -59,42 +51,27 @@ internal class GroceryPanel(
     private val grocery = MutableStateFlow(GroceryState(loading = true))
     private val draft = MutableStateFlow(GroceryDraft())
     private val sectionOpen = MutableStateFlow(false)
-    private val cacheNotice = MutableStateFlow<String?>(null)
     private var savedAt = 0L
     private var module: AppModule? = null
     private var observer: Job? = null
-    private val json = Json { ignoreUnknownKeys = true }
+    private var cache: ReadCache? = null
 
     override fun show() {
         if (observer?.isActive == true) return
         observer = scope.launch {
             try {
                 if (module == null) {
-                    val encoded = dataStore.data.first()[GROCERY_CACHE]
-                    val cached = if (encoded != null && encoded.length <= MAX_CACHE_CHARS) {
-                        runCatching { json.decodeFromString<CachedGroceries>(encoded) }.getOrNull()
-                            ?.takeIf { it.serverUrl == serverUrl }
-                    } else null
-                    module = AppModule(serverUrl, scope, cached)
-                    savedAt = cached?.savedAt ?: 0
+                    val readCache = ReadCache(dataStore, serverUrl)
+                    cache = readCache
+                    module = AppModule(serverUrl, scope, readCache)
+                    savedAt = readCache.activePlan()?.savedAt ?: 0L
                 }
                 val store = module!!.groceries
                 store.refresh()
                 store.state.collect { current ->
                     grocery.value = current
-                    if (!current.loading && !current.isStale && current.error == null &&
-                        !current.adding && current.pendingItemIds.isEmpty()) {
-                        val at = System.currentTimeMillis()
-                        val encoded = json.encodeToString(CachedGroceries(serverUrl, at, current.plan, current.items))
-                        try {
-                            dataStore.edit {
-                                if (encoded.length <= MAX_CACHE_CHARS) it[GROCERY_CACHE] = encoded
-                                else it.remove(GROCERY_CACHE)
-                            }
-                            savedAt = at
-                            cacheNotice.value = null
-                        } catch (cancelled: CancellationException) { throw cancelled
-                        } catch (_: Exception) { cacheNotice.value = "Last read could not be saved on this device." }
+                    if (!current.loading && !current.isStale && current.error == null) {
+                        savedAt = cache?.activePlan()?.savedAt ?: savedAt
                     }
                 }
             } catch (cancelled: CancellationException) { throw cancelled
@@ -131,7 +108,6 @@ internal class GroceryPanel(
         val current by grocery.collectAsState()
         val values by draft.collectAsState()
         val selecting by sectionOpen.collectAsState()
-        val cacheError by cacheNotice.collectAsState()
         val openSections = remember(current.items) {
             val open = current.items.filterNot { it.checked }.groupBy { it.section }
             (STORE_SECTIONS.keys + open.keys).distinct().mapNotNull { section -> open[section]?.let { section to it } }
@@ -144,7 +120,6 @@ internal class GroceryPanel(
             if (savedAt > 0) BodyText("Last confirmed ${Instant.ofEpochMilli(savedAt)}", true)
         }
         current.error?.let { BodyText(it) }
-        cacheError?.let { BodyText(it, true) }
         val plan = current.plan
         if (!current.loading && plan == null && current.error == null) {
             SectionHeading("No list yet")

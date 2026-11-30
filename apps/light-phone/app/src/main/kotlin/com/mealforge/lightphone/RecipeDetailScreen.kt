@@ -36,7 +36,7 @@ internal class RecipeDetailScreen(
     activity: SealedLightActivity, private val url: String, private val recipeId: Int,
 ) : NativeScreen<MainSection>(activity) {
     private val client = MealforgeClient(url)
-    private val store = RecipeStore(client, scope, recipeId)
+    private val store = RecipeStore(client, scope, recipeId, ReadCache(lightContext.dataStore, url))
     override fun willShow() { store.refresh() }
     override fun willHide() { store.stop(); super.willHide() }
     override fun onScreenDestroy() { client.close(); super.onScreenDestroy() }
