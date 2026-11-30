@@ -8,12 +8,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Alignment
@@ -23,12 +23,11 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.thelightphone.sdk.SealedLightActivity
 import com.thelightphone.sdk.SimpleLightScreen
 import com.thelightphone.sdk.ui.LightBarButton
 import com.thelightphone.sdk.ui.LightBottomBar
-import com.thelightphone.sdk.ui.LightScrollView
+import com.thelightphone.sdk.ui.LightIcons
 import com.thelightphone.sdk.ui.LightText
 import com.thelightphone.sdk.ui.LightTextVariant
 import com.thelightphone.sdk.ui.LightTheme
@@ -103,9 +102,14 @@ abstract class NativeScreen<R>(activity: SealedLightActivity) : SimpleLightScree
                     center = LightTopBarCenter.Text(title),
                     rightButton = right,
                 )
-                Separator()
-                LightScrollView(
-                    Modifier.weight(1f).fillMaxWidth().padding(horizontal = 1f.gridUnitsAsDp()),
+                ScrollPane(
+                    Modifier.weight(1f).fillMaxWidth().then(
+                        if (main != null && backLabel.isEmpty()) {
+                            Modifier.padding(horizontal = 0.25f.gridUnitsAsDp())
+                        } else {
+                            Modifier.padding(start = 1f.gridUnitsAsDp())
+                        },
+                    ),
                     scrollState = scroll,
                 ) {
                     Column(
@@ -114,7 +118,7 @@ abstract class NativeScreen<R>(activity: SealedLightActivity) : SimpleLightScree
                         content = content,
                     )
                 }
-                if (main != null && onMain != null) MainNavigation(main, onMain)
+                if (main != null && onMain != null) MainNavigation(onMain)
                 else bottom?.invoke()
             }
         }
@@ -122,21 +126,28 @@ abstract class NativeScreen<R>(activity: SealedLightActivity) : SimpleLightScree
 }
 
 @Composable
-private fun MainNavigation(selected: MainSection, onSelect: (MainSection) -> Unit) {
-    val colors = LightThemeTokens.colors
-    Row(Modifier.fillMaxWidth().padding(horizontal = 2f.gridUnitsAsDp())) {
-        MainSection.entries.forEach { section ->
-            Box(Modifier.weight(1f).height(2.dp)
-                .background(if (section == selected) colors.content else colors.contentSecondary))
-        }
-    }
-    // Keep the SDK bar's grid/height but avoid tracking clipping three text labels.
-    val typography = LightThemeTokens.typography
-    LightTheme(typography = typography.copy(button = typography.button.copy(letterSpacing = 0.sp))) {
-        LightBottomBar(items = MainSection.entries.map { section ->
-            LightBarButton.Text(section.name, onClick = { onSelect(section) })
-        })
-    }
+private fun ScrollPane(
+    modifier: Modifier = Modifier,
+    scrollState: ScrollState,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(modifier.verticalScroll(scrollState), content = content)
+}
+
+@Composable
+private fun MainNavigation(onSelect: (MainSection) -> Unit) {
+    LightBottomBar(items = MainSection.entries.map { section ->
+        LightBarButton.LightIcon(
+            icon = when (section) {
+                MainSection.Plans -> LightIcons.HOME
+                MainSection.Recipes -> LightIcons.LARGE_LIST
+                MainSection.Grocery -> LightIcons.ACCEPT
+            },
+            onClick = { onSelect(section) },
+            contentDescription = section.name,
+            sizeUnits = 1.5f,
+        )
+    })
 }
 
 @Composable

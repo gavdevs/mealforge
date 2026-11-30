@@ -1,17 +1,25 @@
 package com.mealforge.lightphone
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.thelightphone.sdk.SealedLightActivity
 import com.thelightphone.sdk.ui.LightText
@@ -144,9 +152,12 @@ internal class PlansPanel(
         val selected by kind.collectAsState()
         val state by read.collectAsState()
         val activeState = activeContent?.state?.collectAsState()?.value
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(0.2f.gridUnitsAsDp())) {
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(0.5f.gridUnitsAsDp()),
+        ) {
             PlanListKind.entries.forEach { option ->
-                ActionButton(option.title, selected = selected == option, modifier = Modifier.weight(1f)) {
+                PlanFilterPill(option.title, selected == option, Modifier.weight(1f)) {
                     if (kind.value != option) {
                         hide()
                         kind.value = option
@@ -193,10 +204,47 @@ internal class PlansPanel(
 }
 
 @Composable
+private fun PlanFilterPill(
+    label: String,
+    isSelected: Boolean,
+    modifier: Modifier,
+    onClick: () -> Unit,
+) {
+    val colors = LightThemeTokens.colors
+    Box(
+        modifier
+            .heightIn(min = 44.dp)
+            .lightClickable(role = Role.Tab, onClick = onClick)
+            .semantics {
+                contentDescription = "Show plans: $label"
+                selected = isSelected
+            }
+            .border(1.dp, colors.contentSecondary)
+            .background(if (isSelected) colors.content else colors.background)
+            .padding(horizontal = 0.25f.gridUnitsAsDp(), vertical = 0.4f.gridUnitsAsDp()),
+        contentAlignment = Alignment.Center,
+    ) {
+        LightText(
+            label,
+            LightTextVariant.Detail,
+            align = TextAlign.Center,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            color = if (isSelected) colors.background else null,
+        )
+    }
+}
+
+@Composable
 private fun PlanCardView(plan: ActivePlan, onOpen: () -> Unit) {
     Column(Modifier.fillMaxWidth().border(1.dp, LightThemeTokens.colors.contentSecondary)
         .lightClickable(onClick = onOpen).padding(0.75f.gridUnitsAsDp())) {
-        LightText(plan.displayName, LightTextVariant.ParagraphWide)
+        LightText(
+            plan.displayName,
+            LightTextVariant.ParagraphWide,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
         if (plan.isFavorite) BodyText("Favorite", true)
         val date = if (plan.status == "completed") plan.completedAt else plan.createdAt
         BodyText("${plan.meals.size} ${if (plan.meals.size == 1) "meal" else "meals"} • " +
@@ -324,7 +372,12 @@ internal class PlanContent(
         } else {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(0.5f.gridUnitsAsDp())) {
                 Column(Modifier.weight(1f)) {
-                    LightText(plan.displayName, LightTextVariant.Heading)
+                    LightText(
+                        plan.displayName,
+                        LightTextVariant.Subheading,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                     val count = plan.meals.count { it.cookedAt != null }
                     BodyText("${plan.meals.size} ${if (plan.meals.size == 1) "meal" else "meals"}" +
                         (if (count > 0) " • $count cooked" else "") + " • " +
