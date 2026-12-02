@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { createDb, type Db, migrateDb } from '../../db/client';
 import { krogerEnv, seedLinkedAccount } from './__fixtures__/account';
 import { fakeKrogerFetch, formOf } from './__fixtures__/fakeFetch';
-import { createAccount } from './account';
+import { createAccount, exchangeCode } from './account';
 
 const NOW = Date.UTC(2026, 11, 2, 12, 0, 0);
 const MINUTE = 60 * 1000;
@@ -136,6 +136,34 @@ describe('user token lifecycle', () => {
       now: () => NOW,
     });
     expect(await recovered.accessToken()).toBe('synthetic-user-access-1');
+  });
+
+  it('rejects an authorization-code grant that carries no refresh token', async () => {
+    // spec §5: every link must be refreshable; a response without a refresh
+    // token cannot survive the 30-minute access-token lifetime.
+    const fake = fakeKrogerFetch({ userTokenWithoutRefresh: true });
+
+    const message = await messageOf(
+      exchangeCode({
+        db,
+        env: krogerEnv(),
+        fetch: fake.fetch,
+        now: () => NOW,
+        config: {
+          clientId: 'synthetic-id',
+          clientSecret: 'synthetic-secret',
+          redirectUri: 'http://localhost:3000/kroger/callback',
+          baseUrl: 'https://api.kroger.test/v1',
+        },
+        code: 'synthetic-code',
+      }),
+    );
+
+    expect(message).toContain('refresh token');
+    expect(message).toContain('link_kroger_account');
+    expect(fake.userTokenRequests()).toHaveLength(1);
+    // nothing partially stored: the household is simply not linked
+    expect(db.$client.prepare('SELECT * FROM kroger_account').get()).toBeUndefined();
   });
 
   it('forgets the cached access token on unlink and refuses to serve one', async () => {
