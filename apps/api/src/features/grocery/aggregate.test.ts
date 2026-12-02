@@ -191,3 +191,66 @@ describe('aggregateIngredients', () => {
     );
   });
 });
+
+// Spec: docs/kroger-integration-spec.md §4 — aggregation must expose the
+// canonical total the cost model needs instead of discarding it after
+// formatting `quantityText`. `quantityText` itself is unchanged contract.
+describe('aggregateIngredients canonical quantities', () => {
+  interface CanonicalItem {
+    quantity: number | null;
+    unit: string | null;
+    quantityText: string;
+  }
+
+  const canonical = (out: unknown[]): CanonicalItem => out[0] as CanonicalItem;
+
+  it('reports volume in millilitres and leaves quantityText unchanged', () => {
+    const out = aggregateIngredients([
+      ing({ name: 'milk', quantity: 1, unit: 'cup', section: 'dairy-eggs' }),
+      ing({ name: 'milk', quantity: 8, unit: 'tbsp', section: 'dairy-eggs' }),
+    ]);
+    expect(out).toHaveLength(1);
+    expect(canonical(out).unit).toBe('ml');
+    expect(canonical(out).quantity).toBeCloseTo(236.588 + 8 * 14.7868, 2);
+    expect(canonical(out).quantityText).toBe('1½ cups');
+  });
+
+  it('reports weight in grams and leaves quantityText unchanged', () => {
+    const out = aggregateIngredients([
+      ing({ name: 'ground beef', quantity: 1, unit: 'lb', section: 'meat-seafood' }),
+      ing({ name: 'ground beef', quantity: 8, unit: 'oz', section: 'meat-seafood' }),
+    ]);
+    expect(out).toHaveLength(1);
+    expect(canonical(out).unit).toBe('g');
+    expect(canonical(out).quantity).toBeCloseTo(453.592 + 8 * 28.3495, 2);
+    expect(canonical(out).quantityText).toBe('1½ lb');
+  });
+
+  it('keeps the count unit for a unit-bearing countable', () => {
+    const out = aggregateIngredients([
+      ing({ name: 'garlic', quantity: 2, unit: 'clove', section: 'produce' }),
+      ing({ name: 'garlic', quantity: 1, unit: 'cloves', section: 'produce' }),
+    ]);
+    expect(out).toHaveLength(1);
+    expect(canonical(out).quantity).toBe(3);
+    expect(canonical(out).unit === 'clove' || canonical(out).unit === 'cloves').toBe(true);
+    expect(canonical(out).quantityText).toBe('3 cloves');
+  });
+
+  it('reports a bare count of five eggs', () => {
+    const out = aggregateIngredients([
+      ing({ name: 'eggs', quantity: 2, unit: null, section: 'dairy-eggs' }),
+      ing({ name: 'eggs', quantity: 3, unit: null, section: 'dairy-eggs' }),
+    ]);
+    expect(canonical(out).quantity).toBe(5);
+  });
+
+  it('leaves both canonical fields null for a to-taste line', () => {
+    const out = aggregateIngredients([
+      ing({ name: 'salt', quantity: null, unit: null, section: 'spices' }),
+    ]);
+    expect(canonical(out).quantity).toBeNull();
+    expect(canonical(out).unit).toBeNull();
+    expect(canonical(out).quantityText).toBe('');
+  });
+});
