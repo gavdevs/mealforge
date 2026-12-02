@@ -148,6 +148,8 @@ Deterministic, pure, and testable without network — the Kroger client is injec
 2. **Candidates.** `GET /v1/products?filter.term=<term>&filter.locationId=<id>&filter.limit=10`.
 3. **Filter.** Drop candidates where `fulfillment.curbside !== true` (pickup configured), `inventory.stockLevel === 'TEMPORARILY_OUT_OF_STOCK'`, or the description contradicts a form token (canned vs. fresh, diced vs. whole, salted vs. unsalted, flavored vs. plain).
 4. **Pack math.** Parse `items[].size` (`"1 gal"`, `"12 ct"`, `"2.5 lb"`, `"each"`) with the unit tables already in `grocery/aggregate.ts`, extended with `ct`, `count`, `each`, `pk`, `bag`, `can`, `bunch`. `packs = ceil(need / pack_amount)`; `line_cost = packs × effective_price` where `effective_price = promo > 0 && promo < regular ? promo : regular`. Prefer the item whose `regularPerUnitEstimate` is lowest when several sizes of the same product exist.
+
+**Recorded reality (probe 2026-12-02, `__fixtures__/recorded/README.md`) — overrides the paragraph above where they disagree:** the API does **not** return `regularPerUnitEstimate`; unit price is computed from the parsed size. `promo` is present only on sale items (absent otherwise). Item identity is `items[].itemId` (= UPC). `fulfillment` is camelCase (`inStore`). `size` strings include count/weight combos (`"8 ct / 30.4 ounce"`), ASCII fractions (`"1/2 gal"`), and `ounce` spelled out — the parser must cover all recorded formats.
 5. **Confidence.**
    - `matched` — a candidate covers every significant name token and its size parsed.
    - `needs-pick` — size unparsed, or two candidates within 15% cost with different forms, or name-token coverage below threshold. Store the top 3 as `choices_json`.
@@ -215,12 +217,14 @@ Kroger's acceptable use permits *"temporarily storing or caching data for displa
 - No price history table. No cross-retailer comparison anywhere in the code or UI.
 - Store persistence is `locationId + chain + name` only — no customer address, no geolocation.
 
-## 10. Ingredient data (D5)
+## 10. Ingredient data (D5) — **resolved by the probe, 2026-12-02**
 
-1. Stage 1: if `nutritionInformation.ingredientStatement` is present in the public product response, store it on the match and derive `clean_score`:
-   `100 − 8 × (additive/marker hits)` clamped 0–100, markers = `artificial, preservative, color, flavor, syrup, hydrogenated, maltodextrin, carrageenan, phosphate, msg, sucralose, aspartame`. Surface as a small chip with the summary truncated; no health claims, no ranking by name alone.
-2. If the field is absent, `clean_score` is null and nothing is faked. A later stage may web-search **only branded packaged products** for an ingredient statement — never produce, meat counter items, or single-ingredient goods, where the answer is already known and a search adds nothing but cost.
-3. Price is the primary ranking key. Ingredient score is a tiebreaker inside the 15% band from §6.
+The public tier **does** return ingredient statements: `nutritionInformation` is an **array** of panels, each with `ingredientStatement`, `nutrients[]`, `servingSize`, `servingsPerPackage`. 14 of 20 probe products carried a non-empty statement; the gaps were branded/exclusive items and one dairy brand. Consequences:
+
+1. The field **is an array** — take the first panel, tolerate an empty array, and never assume the docs' object shape.
+2. `clean_score = 100 − 8 × marker hits` on the first panel's statement, clamped 0–100; **null when the array is missing or the statement is empty** (produce items often have none — the statement for loose cilantro says only "Cilantro").
+3. Store-brand coverage is real but not universal; the Open Food Facts / web-search fallback (D5) is now only needed for the ~30% without a statement — a later stage, not a launch blocker.
+4. Price remains the primary ranking key; ingredient score breaks ties inside the 15% band.
 
 ## 11. Stage plan and gates
 

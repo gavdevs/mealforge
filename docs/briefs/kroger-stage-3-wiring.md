@@ -3,6 +3,28 @@
 Prepared ahead of the owner's `go K3`. Run with OMP on `feat/kroger-stage-1`.
 Pure modules from K2 are done and green (123 passed / 0 failed). This brief connects them.
 
+## Recorded fixtures replace synthetic ones (probe 2026-12-02)
+
+The stage-0 probe ran against Production. Real payloads are committed at
+`apps/api/src/features/kroger/__fixtures__/recorded/` — **read `recorded/README.md` first**; the documented
+response shape was wrong in five places:
+
+1. `nutritionInformation` is an **array** of panels (take `[0]`, tolerate empty); `ingredientStatement` is
+   populated on the public tier for ~70% of products.
+2. Item identity is `items[].itemId` (= UPC), not `items[].upc`.
+3. `price.promo` appears **only** on sale items; absence means no promo. Values are dollar numbers.
+4. **No `regularPerUnitEstimate`** — unit price is computed from the parsed size (K2 already does this).
+5. `fulfillment` is camelCase (`inStore`).
+
+Consequences for this stage:
+
+- Replace the synthetic `__fixtures__/productsResponse.ts` content with loaders over `recorded/*.json`
+  (keep the synthetic module's export names so the K1/K2 tests keep passing, or adapt the imports and say so).
+- Extend `parsePackSize` to cover every recorded format: `8 ct / 30.4 ounce`, `3 ct / 1 lb`, `1/2 gal`,
+  `16.9 fl oz`, `1 ct`, `ounce` spelled out. Add failing specs for each recorded format **first**.
+- Unit-price ranking uses the computed price-per-canonical-unit, never an API field.
+
+
 ## What exists
 
 - `features/kroger/{match,cost,cache,config,token}.ts` — implemented, tested, injected clock/fetch.
