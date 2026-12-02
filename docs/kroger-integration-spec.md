@@ -144,7 +144,7 @@ No other existing table changes.
 
 Deterministic, pure, and testable without network — the Kroger client is injected.
 
-1. **Term building.** Strip prep/quality words from the grocery line (`fresh`, `chopped`, `large`, `boneless`, parentheticals, leading counts). Keep form words that change the product (`ground`, `whole`, `boneless`, `unsalted`, `canned`, `frozen`). Append a size hint only for countable lines (`"eggs dozen"`).
+1. **Term building.** Strip prep/quality words from the grocery line (`fresh`, `chopped`, `large`, parentheticals, leading counts). Keep form words that change the product (`ground`, `whole`, **`boneless`**, `unsalted`, `canned`, `frozen`) — boneless/bone-in and skin-on/skinless are different SKUs, so `boneless` is never stripped. Append a size hint only for countable lines (`"eggs dozen"`).
 2. **Candidates.** `GET /v1/products?filter.term=<term>&filter.locationId=<id>&filter.limit=10`.
 3. **Filter.** Drop candidates where `fulfillment.curbside !== true` (pickup configured), `inventory.stockLevel === 'TEMPORARILY_OUT_OF_STOCK'`, or the description contradicts a form token (canned vs. fresh, diced vs. whole, salted vs. unsalted, flavored vs. plain).
 4. **Pack math.** Parse `items[].size` (`"1 gal"`, `"12 ct"`, `"2.5 lb"`, `"each"`) with the unit tables already in `grocery/aggregate.ts`, extended with `ct`, `count`, `each`, `pk`, `bag`, `can`, `bunch`. `packs = ceil(need / pack_amount)`; `line_cost = packs × effective_price` where `effective_price = promo > 0 && promo < regular ? promo : regular`. Prefer the item whose `regularPerUnitEstimate` is lowest when several sizes of the same product exist.
@@ -162,6 +162,18 @@ extras_subtotal = Σ line_cost over grocery lines where is_manual = 1
 total          = plan_subtotal + extras_subtotal
 leftover       = packs × pack_amount − need      // reported per line, not subtracted
 ```
+
+`leftover` is expressed in the **pack's own unit** (the unit parsed out of `size`), not in the line's canonical unit: mixing a display-string pack amount with a canonical need is how unit bugs get shipped. When the pack size did not parse, there is no leftover to report.
+
+**Module seams pinned by the K1 tests** (`docs/briefs/kroger-stage-1-tests.md`, commit `20f60b5`) — treat these as the implementation contract unless a test is deliberately corrected:
+
+| Module | Exports |
+| --- | --- |
+| `features/kroger/match.ts` | `buildSearchTerm`, `parsePackSize`, `filterCandidates`, `matchLine` |
+| `features/kroger/cost.ts` | `pricePlan` |
+| `features/kroger/cache.ts` | `createProductCache` (clock + fetcher injected) |
+| `features/kroger/config.ts` | `readKrogerConfig`, `requireStoreSettings` |
+| `features/kroger/token.ts` | `createTokenManager` (clock, store and token POST injected) |
 
 - **Extras** = the items the household adds by hand on the grocery page (`isManual = true` today): cereal, milk for the kid, foil, whatever rides along. They are real cost, so they appear in the total and get pushed to the cart, but they are excluded from the meal-plan subtotal — otherwise a $150 plan looks like $200 and the comparison is meaningless. That is the whole point of D4.
 - Pantry staples are **out of v1 scope**. When added, they subtract from `plan_subtotal` and are excluded from the push.
