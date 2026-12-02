@@ -98,7 +98,7 @@ describe('authorizeUrl', () => {
     expect(url.searchParams.get('client_id')).toBe('synthetic-id');
     expect(url.searchParams.get('redirect_uri')).toBe('https://meals.example.test/kroger/callback');
     expect(url.searchParams.get('state')).toBe('synthetic-state');
-    expect(url.searchParams.get('scope')).toBe('cart.basic:write product.compact offline');
+    expect(url.searchParams.get('scope')).toBe('cart.basic:write product.compact');
     expect(url.searchParams.get('code_challenge')).toBeNull();
     expect(url.searchParams.get('code_challenge_method')).toBeNull();
     expect(url.searchParams.get('client_secret')).toBeNull();

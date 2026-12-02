@@ -10,7 +10,7 @@ import { randomBytes } from 'node:crypto';
 import type { KrogerConfig } from './types';
 
 /** Scopes the probe used: cart write, product read, refresh-token grant. */
-export const OAUTH_SCOPE = 'cart.basic:write product.compact offline';
+export const OAUTH_SCOPE = 'cart.basic:write product.compact';
 
 export const STATE_TTL_MS = 10 * 60 * 1000;
 
