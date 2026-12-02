@@ -1,71 +1,24 @@
-// Specs: docs/kroger-integration-spec.md §6 (matching) and §12.2 (pack math).
-// Every assertion is a behaviour the spec states; see the K1 handoff for the
-// contract names the spec leaves open.
+// Specs: docs/kroger-integration-spec.md §6 (matching), §7 (leftover), §10.1
+// (clean score), corrected against the stage-0 recording in
+// `__fixtures__/recorded/` (README item 7 covers every size format below).
+//
+// Products come from the recording; the handful of rules the recording does not
+// contain (out-of-stock is the one real case; no-curbside, unparsable size, form
+// conflicts) are built by spreading a recorded product and overriding only the
+// field under test.
 import { describe, expect, it } from 'vitest';
+
 import {
-  cannedTomatoes,
-  dicedTomatoesCan,
+  cilantroProducts,
   emptyProductsResponse,
-  freshTomatoes,
-  groundBeefFamilySize,
-  groundBeefNoCurbside,
-  groundBeefNoPromoField,
-  groundBeefOnePound,
-  groundBeefOutOfStock,
-  groundBeefPromo,
-  groundBeefThreePound,
-  groundBeefTwoSizes,
-  groundBeefWithIngredients,
-  groundBeefWithoutIngredients,
-  groundBeefZeroPromo,
-  wholeTomatoesCan,
+  groundBeefProducts,
+  milkProducts,
+  oliveOilProducts,
+  productsPayload,
 } from './__fixtures__/productsResponse';
-import type { KrogerProduct, Modality } from './__fixtures__/types';
-
-interface GroceryLine {
-  name: string;
-  quantity: number | null;
-  unit: string | null;
-}
-
-interface PackSize {
-  amount: number;
-  unit: string;
-}
-
-interface LineMatch {
-  confidence: 'matched' | 'needs-pick' | 'unmatched';
-  upc: string | null;
-  productName: string | null;
-  sizeText: string | null;
-  priceRegular: number | null;
-  pricePromo: number | null;
-  packs: number | null;
-  lineCost: number | null;
-  leftover: number | null;
-  choices: Array<{ upc: string }>;
-  ingredientSummary: string | null;
-  cleanScore: number | null;
-}
-
-interface MatchApi {
-  buildSearchTerm(line: GroceryLine): string;
-  parsePackSize(sizeText: string): PackSize | null;
-  filterCandidates(input: {
-    term: string;
-    modality: Modality;
-    candidates: KrogerProduct[];
-  }): KrogerProduct[];
-  matchLine(input: {
-    line: GroceryLine;
-    candidates: KrogerProduct[];
-    modality?: Modality;
-  }): LineMatch;
-}
-
-async function matchApi(): Promise<MatchApi> {
-  return (await import('./match')) as unknown as MatchApi;
-}
+import type { KrogerProduct } from './__fixtures__/types';
+import { buildSearchTerm, filterCandidates, matchLine, parsePackSize } from './match';
+import type { GroceryLine, PackSize } from './types';
 
 function line(name: string, quantity: number | null, unit: string | null): GroceryLine {
   return { name, quantity, unit };
@@ -73,19 +26,23 @@ function line(name: string, quantity: number | null, unit: string | null): Groce
 
 const upcs = (products: KrogerProduct[]): string[] => products.map((p) => p.upc);
 
+/** Override a single field on a recorded product. */
+function variant(product: KrogerProduct, overrides: Partial<KrogerProduct>): KrogerProduct {
+  return { ...product, ...overrides };
+}
+
+const firstGroundBeef = groundBeefProducts[0] as KrogerProduct;
+
 describe('buildSearchTerm', () => {
-  it('strips prep and quality words from the grocery line', async () => {
-    const { buildSearchTerm } = await matchApi();
+  it('strips prep and quality words from the grocery line', () => {
     expect(buildSearchTerm(line('fresh chopped large onion', 1, null))).toBe('onion');
   });
 
-  it('strips parentheticals', async () => {
-    const { buildSearchTerm } = await matchApi();
+  it('strips parentheticals', () => {
     expect(buildSearchTerm(line('cilantro (optional)', 1, null))).toBe('cilantro');
   });
 
-  it('strips a leading count and unit from the name', async () => {
-    const { buildSearchTerm } = await matchApi();
+  it('strips a leading count and unit from the name', () => {
     expect(buildSearchTerm(line('2 lb ground beef', 2, 'lb'))).toBe('ground beef');
   });
 
@@ -95,146 +52,192 @@ describe('buildSearchTerm', () => {
     'unsalted butter',
     'canned tomatoes',
     'frozen peas',
-  ])('keeps the form word in "%s"', async (name) => {
-    const { buildSearchTerm } = await matchApi();
+  ])('keeps the form word in "%s"', (name) => {
     expect(buildSearchTerm(line(name, 1, null))).toBe(name);
   });
 
-  it('appends a dozen hint for countable lines', async () => {
-    const { buildSearchTerm } = await matchApi();
+  it('appends a dozen hint for countable lines', () => {
     expect(buildSearchTerm(line('eggs', 6, null))).toMatch(/^eggs\b/);
     expect(buildSearchTerm(line('eggs', 6, null))).toContain('dozen');
   });
 
-  it('adds no count hint when the line is weighed', async () => {
-    const { buildSearchTerm } = await matchApi();
+  it('adds no count hint when the line is weighed', () => {
     expect(buildSearchTerm(line('2 lb ground beef', 2, 'lb'))).not.toMatch(/dozen/);
   });
 });
 
 describe('filterCandidates', () => {
-  it('rejects a temporarily out-of-stock candidate', async () => {
-    const { filterCandidates } = await matchApi();
+  it('rejects a temporarily out-of-stock candidate from the recording', () => {
+    const outOfStock = milkProducts.filter((p) =>
+      p.items.some((i) => i.inventory.stockLevel === 'TEMPORARILY_OUT_OF_STOCK'),
+    );
+    expect(outOfStock.map((p) => p.description)).toEqual(["Smith's™ 2% Reduced Fat Milk Half Gallon"]);
+
+    const kept = filterCandidates({
+      term: 'milk',
+      modality: 'PICKUP',
+      candidates: milkProducts,
+    });
+    expect(upcs(kept)).not.toContain(outOfStock[0]?.upc);
+    expect(kept).toHaveLength(milkProducts.length - outOfStock.length);
+  });
+
+  it('rejects a candidate without curbside fulfillment when the store is PICKUP', () => {
+    const pickupOnly = variant(firstGroundBeef, {
+      productId: 'pickup-only',
+      upc: 'pickup-only',
+      items: [{ ...(firstGroundBeef.items[0] as KrogerProduct['items'][number]), fulfillment: { inStore: true, curbside: false, delivery: true } }],
+    });
     const kept = filterCandidates({
       term: 'ground beef',
       modality: 'PICKUP',
-      candidates: [groundBeefOutOfStock, groundBeefOnePound],
+      candidates: [pickupOnly, firstGroundBeef],
     });
-    expect(upcs(kept)).toEqual([groundBeefOnePound.upc]);
+    expect(upcs(kept)).toEqual([firstGroundBeef.upc]);
   });
 
-  it('rejects a candidate without curbside fulfillment when the store is PICKUP', async () => {
-    const { filterCandidates } = await matchApi();
-    const kept = filterCandidates({
-      term: 'ground beef',
-      modality: 'PICKUP',
-      candidates: [groundBeefNoCurbside, groundBeefOnePound],
+  it('rejects a fresh product when the term asks for canned, and vice versa', () => {
+    const canned = variant(firstGroundBeef, {
+      productId: 'canned-tomatoes',
+      upc: 'canned-tomatoes',
+      description: 'Kroger Canned Diced Tomatoes',
     });
-    expect(upcs(kept)).toEqual([groundBeefOnePound.upc]);
-  });
+    const fresh = variant(firstGroundBeef, {
+      productId: 'fresh-tomatoes',
+      upc: 'fresh-tomatoes',
+      description: 'Fresh Roma Tomatoes',
+    });
 
-  it('rejects a fresh product when the term asks for canned', async () => {
-    const { filterCandidates } = await matchApi();
-    const kept = filterCandidates({
-      term: 'canned tomatoes',
-      modality: 'PICKUP',
-      candidates: [freshTomatoes, cannedTomatoes],
-    });
-    expect(upcs(kept)).toEqual([cannedTomatoes.upc]);
-  });
-
-  it('rejects a canned product when the term asks for fresh', async () => {
-    const { filterCandidates } = await matchApi();
-    const kept = filterCandidates({
-      term: 'fresh tomatoes',
-      modality: 'PICKUP',
-      candidates: [cannedTomatoes, freshTomatoes],
-    });
-    expect(upcs(kept)).toEqual([freshTomatoes.upc]);
+    expect(
+      upcs(filterCandidates({ term: 'canned tomatoes', modality: 'PICKUP', candidates: [fresh, canned] })),
+    ).toEqual(['canned-tomatoes']);
+    expect(
+      upcs(filterCandidates({ term: 'fresh tomatoes', modality: 'PICKUP', candidates: [canned, fresh] })),
+    ).toEqual(['fresh-tomatoes']);
   });
 });
 
 describe('parsePackSize', () => {
-  it('parses the display sizes Kroger returns', async () => {
-    const { parsePackSize } = await matchApi();
-    expect(parsePackSize('2.5 lb')).toEqual({ amount: 2.5, unit: 'lb' });
-    expect(parsePackSize('12 ct')).toEqual({ amount: 12, unit: 'ct' });
-    expect(parsePackSize('1 gal')).toEqual({ amount: 1, unit: 'gal' });
-    expect(parsePackSize('each')).toEqual({ amount: 1, unit: 'each' });
+  it.each<[string, PackSize]>([
+    ['8 ct / 30.4 ounce', { amount: 30.4, unit: 'ounce', count: 8 }],
+    ['3 ct / 1 lb', { amount: 3, unit: 'lb', count: 3, eachAmount: 1 }],
+    ['1/2 gal', { amount: 0.5, unit: 'gal' }],
+    ['16.9 fl oz', { amount: 16.9, unit: 'fl oz' }],
+    ['1 ct', { amount: 1, unit: 'ct' }],
+    ['1 oz', { amount: 1, unit: 'oz' }],
+    ['32 fl oz', { amount: 32, unit: 'fl oz' }],
+    ['each', { amount: 1, unit: 'each' }],
+  ])('parses the recorded format %s', (text, expected) => {
+    expect(parsePackSize(text)).toEqual(expected);
   });
 
-  it('returns null for a size it cannot parse', async () => {
-    const { parsePackSize } = await matchApi();
+  it('parses every size in the recording', () => {
+    const sizes = new Set<string>();
+    for (const file of [
+      'products-ground-beef.json',
+      'products-milk.json',
+      'products-olive-oil.json',
+      'products-cilantro.json',
+    ]) {
+      const payload = productsPayload(file) as { data: Array<{ items: Array<{ size: string }> }> };
+      for (const product of payload.data) {
+        for (const item of product.items) sizes.add(item.size);
+      }
+    }
+    expect(sizes.size).toBeGreaterThan(5);
+    for (const size of sizes) expect(parsePackSize(size)).not.toBeNull();
+  });
+
+  it('returns null for a size it cannot parse', () => {
     expect(parsePackSize('family size')).toBeNull();
+    expect(parsePackSize('2 x 12 oz')).toBeNull();
   });
 });
 
-describe('matchLine pack math', () => {
-  const need = line('ground beef', 1.5, 'lb');
-
-  it('rounds up to two one-pound packs', async () => {
-    const { matchLine } = await matchApi();
-    const match = matchLine({ line: need, candidates: [groundBeefOnePound] });
-    expect(match.packs).toBe(2);
-    expect(match.lineCost).toBeCloseTo(9.98, 2);
-    expect(match.leftover).toBeCloseTo(0.5, 3);
-  });
-
-  it('buys one three-pound pack and keeps the leftover for the report', async () => {
-    const { matchLine } = await matchApi();
-    const match = matchLine({ line: need, candidates: [groundBeefThreePound] });
+describe('matchLine pack math on recorded products', () => {
+  it('buys one 3 lb multi-pack for a 1.5 lb need and reports leftover in the pack unit', () => {
+    const match = matchLine({
+      line: line('ground beef', 1.5, 'lb'),
+      candidates: [groundBeefProducts[1] as KrogerProduct],
+    });
+    expect(match.confidence).toBe('matched');
     expect(match.packs).toBe(1);
-    expect(match.lineCost).toBeCloseTo(12.99, 2);
+    expect(match.lineCost).toBeCloseTo(20, 2);
     expect(match.leftover).toBeCloseTo(1.5, 3);
+    expect(match.leftoverUnit).toBe('lb');
   });
 
-  it('uses the promo price when it is positive and below regular', async () => {
-    const { matchLine } = await matchApi();
-    const match = matchLine({ line: line('ground beef', 1, 'lb'), candidates: [groundBeefPromo] });
-    expect(match.lineCost).toBeCloseTo(3.99, 2);
+  it('rounds up 16 oz packs for a 1.5 lb need and reports leftover in the pack unit', () => {
+    const wendys = groundBeefProducts[4] as KrogerProduct;
+    const match = matchLine({ line: line('ground beef', 1.5, 'lb'), candidates: [wendys] });
+    expect(match.packs).toBe(2);
+    expect(match.lineCost).toBeCloseTo(17.98, 2);
+    // 2 × 16 oz − 24 oz needed = 8 oz, in the pack's own unit
+    expect(match.leftover).toBeCloseTo(8, 3);
+    expect(match.leftoverUnit).toBe('oz');
   });
 
-  it.each([
-    ['zero', groundBeefZeroPromo],
-    ['absent', groundBeefNoPromoField],
-  ])('uses the regular price when the promo is %s', async (_label, candidate) => {
-    const { matchLine } = await matchApi();
-    const match = matchLine({ line: line('ground beef', 1, 'lb'), candidates: [candidate] });
-    expect(match.lineCost).toBeCloseTo(5.99, 2);
+  it('uses the promo price when the recording has one below regular', () => {
+    const onSale = oliveOilProducts[0] as KrogerProduct; // regular 6.79, promo 6
+    const match = matchLine({
+      line: line('olive oil', 16.9, 'fl oz'),
+      candidates: [onSale],
+    });
+    expect(match.priceRegular).toBe(6.79);
+    expect(match.pricePromo).toBe(6);
+    expect(match.lineCost).toBeCloseTo(6, 2);
   });
 
-  it('prefers the size with the lowest unit price', async () => {
-    const { matchLine } = await matchApi();
-    const match = matchLine({ line: need, candidates: [groundBeefTwoSizes] });
-    expect(match.upc).toBe('0001111041704');
-    expect(match.packs).toBe(1);
-    expect(match.lineCost).toBeCloseTo(6.99, 2);
+  it('uses the regular price when no promo field is present', () => {
+    const offSale = oliveOilProducts[2] as KrogerProduct; // 25.36 fl oz, promo 7.99
+    const noPromo = variant(offSale, {
+      items: [{ ...(offSale.items[0] as KrogerProduct['items'][number]), price: { regular: 9.49 } }],
+    });
+    const match = matchLine({ line: line('olive oil', 1, 'fl oz'), candidates: [noPromo] });
+    expect(match.pricePromo).toBeNull();
+    expect(match.lineCost).toBeCloseTo(9.49, 2);
   });
 
-  it('reports needs-pick with no line cost when the pack size cannot be parsed', async () => {
-    const { matchLine } = await matchApi();
-    const match = matchLine({ line: need, candidates: groundBeefFamilySize });
-    expect(match.confidence).toBe('needs-pick');
-    expect(match.packs).toBeNull();
-    expect(match.lineCost).toBeNull();
+  it('prefers the lowest computed unit price across recorded olive-oil sizes', () => {
+    const match = matchLine({
+      line: line('olive oil', 8, 'fl oz'),
+      candidates: oliveOilProducts,
+    });
+    // 25.36 fl oz at the 7.99 promo = $0.315/fl oz beats 16.9 fl oz at 6.00.
+    expect(match.upc).toBe('0001111015145');
+    expect(match.lineCost).toBeCloseTo(7.99, 2);
+  });
+
+  it('prices a to-taste line by its cheapest package without a leftover', () => {
+    const match = matchLine({ line: line('cilantro', null, null), candidates: cilantroProducts });
+    expect(match.confidence).toBe('matched');
+    expect(match.upc).toBe('0000000004889');
+    expect(match.lineCost).toBeCloseTo(0.99, 2);
     expect(match.leftover).toBeNull();
+    expect(match.leftoverUnit).toBeNull();
   });
 });
 
 describe('matchLine confidence', () => {
-  it('marks a covering candidate with a parsed size as matched', async () => {
-    const { matchLine } = await matchApi();
+  it('marks a covering candidate with a parsed size as matched', () => {
+    const smithsGallon = milkProducts[0] as KrogerProduct;
     const match = matchLine({
-      line: line('ground beef', 1, 'lb'),
-      candidates: [groundBeefOnePound],
+      line: line('milk', 1, 'gal'),
+      candidates: [smithsGallon],
     });
     expect(match.confidence).toBe('matched');
-    expect(match.upc).toBe(groundBeefOnePound.upc);
+    expect(match.upc).toBe('0001111041769');
+    expect(match.lineCost).toBeCloseTo(3.69, 2);
     expect(match.choices).toEqual([]);
   });
 
-  it('marks a line with no surviving candidate as unmatched and prices nothing', async () => {
-    const { matchLine } = await matchApi();
+  it('asks for a pick between whole and reduced-fat milk inside the 15% band', () => {
+    const match = matchLine({ line: line('milk', 1, 'gal'), candidates: milkProducts });
+    expect(match.confidence).toBe('needs-pick');
+    expect(match.choices.length).toBeGreaterThan(1);
+  });
+
+  it('marks a line with no surviving candidate as unmatched and prices nothing', () => {
     const match = matchLine({
       line: line('ground beef', 1, 'lb'),
       candidates: emptyProductsResponse.data,
@@ -247,49 +250,66 @@ describe('matchLine confidence', () => {
     expect(match.choices).toEqual([]);
   });
 
-  it('carries the top three candidates on a needs-pick line', async () => {
-    const { matchLine } = await matchApi();
-    const match = matchLine({
-      line: line('ground beef', 1.5, 'lb'),
-      candidates: groundBeefFamilySize,
+  it('carries the three candidates on a needs-pick line', () => {
+    const familySizes = [0, 1, 2].map((index) => {
+      const base = groundBeefProducts[index] as KrogerProduct;
+      const item = base.items[0] as KrogerProduct['items'][number];
+      return {
+        ...base,
+        productId: `family-${index}`,
+        upc: `family-${index}`,
+        items: [{ ...item, itemId: `family-${index}`, size: 'family size' }],
+      };
     });
+    const match = matchLine({ line: line('ground beef', 1.5, 'lb'), candidates: familySizes });
     expect(match.confidence).toBe('needs-pick');
     expect(match.choices).toHaveLength(3);
-    expect(match.choices.map((c) => c.upc)).toEqual(groundBeefFamilySize.map((p) => p.upc));
+    expect(match.choices.map((c) => c.upc)).toEqual(['family-0', 'family-1', 'family-2']);
   });
 
-  it('asks for a pick when two candidates differ in form and sit within 15% on cost', async () => {
-    const { matchLine } = await matchApi();
-    const match = matchLine({
-      line: line('tomatoes', 1, 'lb'),
-      candidates: [dicedTomatoesCan, wholeTomatoesCan],
-    });
+  it('asks for a pick when two candidates differ in form and sit within 15% on cost', () => {
+    const tomatoes = (id: string, description: string, regular: number): KrogerProduct => {
+      const base = firstGroundBeef;
+      const item = base.items[0] as KrogerProduct['items'][number];
+      return {
+        ...base,
+        productId: id,
+        upc: id,
+        description,
+        items: [{ ...item, itemId: id, size: '15 oz', price: { regular } }],
+      };
+    };
+    const diced = tomatoes('diced', 'Kroger Diced Tomatoes', 1.99);
+    const whole = tomatoes('whole', 'Kroger Whole Peeled Tomatoes', 2.09);
+    const match = matchLine({ line: line('tomatoes', 1, 'lb'), candidates: [diced, whole] });
     expect(match.confidence).toBe('needs-pick');
-    expect(match.choices.map((c) => c.upc)).toEqual(
-      expect.arrayContaining([dicedTomatoesCan.upc, wholeTomatoesCan.upc]),
-    );
+    expect(match.choices.map((c) => c.upc)).toEqual(expect.arrayContaining(['diced', 'whole']));
   });
 });
 
-describe('ingredient data', () => {
-  it('scores the ingredient statement when the response carries one', async () => {
-    const { matchLine } = await matchApi();
-    const match = matchLine({
-      line: line('ground beef', 1, 'lb'),
-      candidates: [groundBeefWithIngredients],
-    });
-    expect(match.ingredientSummary).toContain('BEEF');
-    // one marker hit ("flavor") at 8 points each, per spec §10
-    expect(match.cleanScore).toBe(92);
+describe('ingredient data (recorded panels)', () => {
+  it('scores the first panel of a recorded product', () => {
+    const withPanel = milkProducts[0] as KrogerProduct;
+    const match = matchLine({ line: line('milk', 1, 'gal'), candidates: [withPanel] });
+    expect(match.ingredientSummary).toContain('Vitamin D3');
+    expect(match.cleanScore).toBe(100);
   });
 
-  it('leaves cleanScore null when the response carries no ingredient statement', async () => {
-    const { matchLine } = await matchApi();
+  it('leaves cleanScore null when the recording has no panel (Mountain Dairy)', () => {
+    const mountainDairy = milkProducts.find((p) => p.description.includes('Mountain Dairy'));
+    expect(mountainDairy?.nutritionInformation).toBeNull();
     const match = matchLine({
-      line: line('ground beef', 1, 'lb'),
-      candidates: [groundBeefWithoutIngredients],
+      line: line('milk', 1, 'gal'),
+      candidates: [mountainDairy as KrogerProduct],
     });
     expect(match.confidence).toBe('matched');
+    expect(match.ingredientSummary).toBeNull();
+    expect(match.cleanScore).toBeNull();
+  });
+
+  it('treats an empty panel array as no statement', () => {
+    const emptyPanels = variant(milkProducts[0] as KrogerProduct, { nutritionInformation: [] });
+    const match = matchLine({ line: line('milk', 1, 'gal'), candidates: [emptyPanels] });
     expect(match.ingredientSummary).toBeNull();
     expect(match.cleanScore).toBeNull();
   });

@@ -1,0 +1,269 @@
+// Kroger HTTP client: Products + Locations, app credentials only (spec §3a, §5,
+// §8). Client credentials have no refresh token: a token is fetched when absent
+// or expired, single-flight, and never persisted. Fetch, clock and config are
+// injected; every payload is validated here, at the boundary.
+
+import { TRPCError } from '@trpc/server';
+import { z } from 'zod';
+
+import type {
+  KrogerConfig,
+  KrogerLocation,
+  KrogerNutritionPanel,
+  KrogerProduct,
+  KrogerProductItem,
+  KrogerTokenResponse,
+} from './types';
+
+const PRODUCT_LIMIT = 10;
+const LOCATION_LIMIT = 50;
+const LOCATION_RADIUS_MILES = 20;
+
+const stockLevelSchema = z.enum(['HIGH', 'LOW', 'TEMPORARILY_OUT_OF_STOCK']);
+
+const nutritionPanelSchema = z.object({
+  ingredientStatement: z.string().optional(),
+  servingsPerPackage: z.union([z.number(), z.object({ value: z.number().optional() })]).nullish(),
+  servingSize: z
+    .object({
+      quantity: z.number(),
+      unitOfMeasure: z.object({ abbreviation: z.string().optional() }).optional(),
+    })
+    .nullish(),
+});
+
+const itemSchema = z.object({
+  itemId: z.string().min(1),
+  size: z.string().default(''),
+  price: z.object({ regular: z.number().nonnegative(), promo: z.number().optional() }),
+  inventory: z.object({ stockLevel: stockLevelSchema }).nullish(),
+  fulfillment: z
+    .object({
+      inStore: z.boolean().optional(),
+      curbside: z.boolean().optional(),
+      delivery: z.boolean().optional(),
+      shipToHome: z.boolean().optional(),
+    })
+    .nullish(),
+});
+
+const productSchema = z.object({
+  productId: z.string().min(1),
+  upc: z.string().optional(),
+  brand: z.string().optional(),
+  description: z.string().min(1),
+  items: z.array(itemSchema).min(1),
+  nutritionInformation: z.array(nutritionPanelSchema).nullish(),
+});
+
+const productsResponseSchema = z.object({ data: z.array(productSchema) });
+
+const locationSchema = z.object({
+  locationId: z.string().min(1),
+  chain: z.string().default(''),
+  name: z.string().default(''),
+  address: z.object({
+    addressLine1: z.string().default(''),
+    city: z.string().default(''),
+    state: z.string().default(''),
+    zipCode: z.string().default(''),
+  }),
+});
+
+const locationsResponseSchema = z.object({ data: z.array(locationSchema) });
+
+const tokenResponseSchema = z.object({
+  access_token: z.string().min(1),
+  expires_in: z.number().positive(),
+  token_type: z.string().optional(),
+  refresh_token: z.string().optional(),
+  scope: z.string().optional(),
+});
+
+function malformed(kind: 'product' | 'location', detail: string): TRPCError {
+  return new TRPCError({
+    code: 'INTERNAL_SERVER_ERROR',
+    message: `Kroger returned a ${kind} response in an unexpected shape (${detail}): retry, and re-record the fixture if it persists`,
+  });
+}
+
+function toPanel(panel: z.infer<typeof nutritionPanelSchema>): KrogerNutritionPanel {
+  const servings = panel.servingsPerPackage;
+  const servingsPerPackage =
+    typeof servings === 'number' ? servings : servings?.value ?? undefined;
+  const size = panel.servingSize;
+  const result: KrogerNutritionPanel = {};
+  if (panel.ingredientStatement !== undefined) {
+    result.ingredientStatement = panel.ingredientStatement;
+  }
+  if (servingsPerPackage !== undefined) result.servingsPerPackage = servingsPerPackage;
+  if (size != null) {
+    const unit = size.unitOfMeasure?.abbreviation;
+    result.servingSize = {
+      quantity: size.quantity,
+      ...(unit !== undefined ? { unitOfMeasure: { abbreviation: unit } } : {}),
+    };
+  }
+  return result;
+}
+
+function toItem(item: z.infer<typeof itemSchema>): KrogerProductItem {
+  const price: KrogerProductItem['price'] = { regular: item.price.regular };
+  if (item.price.promo !== undefined) price.promo = item.price.promo;
+  return {
+    itemId: item.itemId,
+    size: item.size,
+    price,
+    inventory: { stockLevel: item.inventory?.stockLevel ?? 'HIGH' },
+    fulfillment: {
+      inStore: item.fulfillment?.inStore === true,
+      curbside: item.fulfillment?.curbside === true,
+      delivery: item.fulfillment?.delivery === true,
+      shipToHome: item.fulfillment?.shipToHome === true,
+    },
+  };
+}
+
+function toProduct(product: z.infer<typeof productSchema>): KrogerProduct {
+  const result: KrogerProduct = {
+    productId: product.productId,
+    upc: product.upc ?? product.productId,
+    description: product.description,
+    items: product.items.map(toItem),
+    nutritionInformation:
+      product.nutritionInformation == null ? null : product.nutritionInformation.map(toPanel),
+  };
+  if (product.brand !== undefined) result.brand = product.brand;
+  return result;
+}
+
+/** Validate one recorded/live product payload. Exported for the fixture loaders. */
+export function parseProduct(raw: unknown): KrogerProduct {
+  const parsed = productSchema.safeParse(raw);
+  if (!parsed.success) throw malformed('product', parsed.error.issues[0]?.message ?? 'no detail');
+  return toProduct(parsed.data);
+}
+
+/** Validate one recorded/live location payload. Exported for the fixture loaders. */
+export function parseLocation(raw: unknown): KrogerLocation {
+  const parsed = locationSchema.safeParse(raw);
+  if (!parsed.success) throw malformed('location', parsed.error.issues[0]?.message ?? 'no detail');
+  return parsed.data;
+}
+
+function httpError(status: number): TRPCError {
+  if (status === 401 || status === 403) {
+    return new TRPCError({
+      code: 'PRECONDITION_FAILED',
+      message:
+        'Kroger rejected the app credentials: set KROGER_CLIENT_ID and KROGER_CLIENT_SECRET in your environment, then restart',
+    });
+  }
+  if (status === 429) {
+    return new TRPCError({
+      code: 'TOO_MANY_REQUESTS',
+      message:
+        "Kroger's daily product API limit is reached: price fewer lines now and try again tomorrow",
+    });
+  }
+  if (status === 404) {
+    return new TRPCError({
+      code: 'BAD_GATEWAY',
+      message: 'Kroger API path not found: check KROGER_API_BASE, then restart',
+    });
+  }
+  return new TRPCError({
+    code: 'BAD_GATEWAY',
+    message: `Kroger answered HTTP ${status}: retry shortly`,
+  });
+}
+
+export interface KrogerClient {
+  searchProducts(locationId: string, term: string): Promise<KrogerProduct[]>;
+  searchLocations(zipCode: string): Promise<KrogerLocation[]>;
+}
+
+export function createKrogerClient(options: {
+  config: KrogerConfig;
+  fetch: typeof fetch;
+  now: () => number;
+}): KrogerClient {
+  const baseUrl = options.config.baseUrl.replace(/\/+$/, '');
+  let token: { value: string; expiresAt: number } | null = null;
+  let inflight: Promise<string> | null = null;
+
+  async function requestToken(): Promise<string> {
+    const credentials = Buffer.from(
+      `${options.config.clientId}:${options.config.clientSecret}`,
+    ).toString('base64');
+    const response = await options.fetch(`${baseUrl}/connect/oauth2/token`, {
+      method: 'POST',
+      headers: {
+        authorization: `Basic ${credentials}`,
+        'content-type': 'application/x-www-form-urlencoded',
+        accept: 'application/json',
+      },
+      body: new URLSearchParams({ grant_type: 'client_credentials' }).toString(),
+    });
+    if (!response.ok) throw httpError(response.status);
+
+    const parsed = tokenResponseSchema.safeParse(await response.json());
+    if (!parsed.success) throw malformed('product', 'token response');
+
+    token = {
+      value: parsed.data.access_token,
+      expiresAt: options.now() + parsed.data.expires_in * 1000,
+    };
+    return token.value;
+  }
+
+  async function accessToken(): Promise<string> {
+    if (token !== null && options.now() < token.expiresAt) return token.value;
+    if (inflight !== null) return inflight;
+    inflight = requestToken().finally(() => {
+      inflight = null;
+    });
+    return inflight;
+  }
+
+  async function getJson(url: URL): Promise<unknown> {
+    const response = await options.fetch(url, {
+      headers: {
+        authorization: `Bearer ${await accessToken()}`,
+        accept: 'application/json',
+      },
+    });
+    if (!response.ok) throw httpError(response.status);
+    return response.json();
+  }
+
+  return {
+    async searchProducts(locationId: string, term: string): Promise<KrogerProduct[]> {
+      const url = new URL(`${baseUrl}/products`);
+      url.searchParams.set('filter.term', term);
+      url.searchParams.set('filter.locationId', locationId);
+      url.searchParams.set('filter.limit', String(PRODUCT_LIMIT));
+
+      const parsed = productsResponseSchema.safeParse(await getJson(url));
+      if (!parsed.success) {
+        throw malformed('product', parsed.error.issues[0]?.message ?? 'no detail');
+      }
+      return parsed.data.data.map(toProduct);
+    },
+
+    async searchLocations(zipCode: string): Promise<KrogerLocation[]> {
+      const url = new URL(`${baseUrl}/locations`);
+      url.searchParams.set('filter.zipCode.near', zipCode);
+      url.searchParams.set('filter.radiusInMiles', String(LOCATION_RADIUS_MILES));
+      url.searchParams.set('filter.limit', String(LOCATION_LIMIT));
+
+      const parsed = locationsResponseSchema.safeParse(await getJson(url));
+      if (!parsed.success) {
+        throw malformed('location', parsed.error.issues[0]?.message ?? 'no detail');
+      }
+      return parsed.data.data;
+    },
+  };
+}
+
+export type { KrogerTokenResponse };

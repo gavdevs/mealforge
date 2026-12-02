@@ -90,6 +90,11 @@ export const groceryItems = sqliteTable(
     normalizedKey: text('normalized_key').notNull(),
     // pre-formatted display quantity ("2 ¼ cups"); empty = "to taste"
     quantityText: text('quantity_text').notNull().default(''),
+    // canonical total the cost model prices against: ml for volume, g for
+    // weight, a raw count otherwise; null for a bare count or a to-taste line.
+    // Never backfilled from quantity_text — that would be reverse-parsing.
+    quantity: real('quantity'),
+    unit: text('unit'),
     section: text('section').notNull().default('other'),
     checked: integer('checked', { mode: 'boolean' }).notNull().default(false),
     isManual: integer('is_manual', { mode: 'boolean' }).notNull().default(false),

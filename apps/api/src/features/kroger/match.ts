@@ -1,5 +1,10 @@
 // Matching: spec §6 (term building, candidate filtering, pack math, confidence)
-// and §7 (leftover in the pack's own unit).
+// and §7 (leftover in the pack's own unit), corrected against the stage-0
+// recording (`__fixtures__/recorded/README.md`, 2026-12-02):
+//   - item identity is items[].itemId, not items[].upc
+//   - nutritionInformation is a panel array or null
+//   - there is no per-unit estimate; unit price is computed from the parsed size
+//   - sizes include count/weight combos, ASCII fractions and `ounce`
 //
 // Pure: no network, no clock, no filesystem. The Kroger client is injected at
 // the call site, so everything here is deterministic.
@@ -89,6 +94,13 @@ const PACK_UNITS = new Set<string>([
   'fl oz',
 ]);
 
+// A single item inside a multi-count package heavier than a pound (or a
+// gallon) is almost certainly the package total, not one item. This is what
+// separates the recording's two combo formats: "8 ct / 30.4 ounce" is eight
+// 3.8 oz patties (30.4 oz total), while "3 ct / 1 lb" is three 1 lb packs.
+const COMBO_ITEM_MAX_G = 453.592;
+const COMBO_ITEM_MAX_ML = 3785.41;
+
 interface Need {
   quantity: number;
   unit: string | null;
@@ -99,10 +111,19 @@ interface UnitScale {
   factor: number;
 }
 
+interface PackReading {
+  family: 'volume' | 'weight' | 'count';
+  // total in the family's canonical unit (ml, g, or a raw count)
+  canonicalAmount: number;
+  // the amount and unit leftover is reported in (spec §7)
+  displayAmount: number;
+  displayUnit: string;
+}
+
 interface Option {
   product: KrogerProduct;
   item: KrogerProductItem;
-  pack: PackSize;
+  reading: PackReading;
   packs: number;
   leftover: number;
   lineCost: number;
@@ -164,20 +185,53 @@ export function buildSearchTerm(line: GroceryLine): string {
   return wantsDozen ? `${term} dozen` : term;
 }
 
+/** "1/2" -> 0.5, "2.5" -> 2.5, "3" -> 3. */
+function parseAmount(text: string): number {
+  const fraction = /^(\d+)\/(\d+)$/.exec(text);
+  if (fraction) return Number(fraction[1]) / Number(fraction[2]);
+  return Number(text);
+}
+
+function knownUnit(unit: string): string | null {
+  const normalized = UNIT_ALIASES[unit] ?? unit;
+  return PACK_UNITS.has(unit) || PACK_UNITS.has(normalized) ? unit : null;
+}
+
+function comboReading(count: number, amount: number, unit: string): PackSize {
+  const scale = canonicalUnit(unit);
+  const perItem = amount * scale.factor;
+  const perItemTooLarge =
+    scale.family === 'weight' ? perItem > COMBO_ITEM_MAX_G : perItem > COMBO_ITEM_MAX_ML;
+  // Second component over the per-item ceiling is the package total.
+  const total = perItemTooLarge ? amount : round(count * amount, 6);
+  if (perItemTooLarge) return { amount: total, unit, count };
+  return { amount: total, unit, count, eachAmount: amount };
+}
+
 export function parsePackSize(sizeText: string): PackSize | null {
   const normalized = sizeText.trim().toLowerCase().replace(/\s+/g, ' ');
   if (normalized === 'each') return { amount: 1, unit: 'each' };
 
-  const match = /^(\d+(?:\.\d+)?)\s*([a-z][a-z .]*)$/.exec(normalized);
-  if (!match) return null;
+  // Count/weight combo: "8 ct / 30.4 ounce", "3 ct / 1 lb" (README item 7).
+  const combo = /^(\d+)\s*(ct|count|pk|pack)\s*\/\s*(\d+(?:[./]\d+)?)\s*([a-z][a-z .]*)$/.exec(
+    normalized,
+  );
+  if (combo) {
+    const unit = knownUnit((combo[4] as string).trim().replace(/\.$/, ''));
+    const amount = parseAmount(combo[3] as string);
+    if (unit === null || !Number.isFinite(amount) || amount <= 0) return null;
+    return comboReading(Number(combo[1]), amount, unit);
+  }
 
-  const amount = Number(match[1]);
+  // A leading fraction or decimal: "1/2 gal", "16.9 fl oz", "1 oz".
+  const single = /^(\d+(?:[./]\d+)?)\s*([a-z][a-z .]*)$/.exec(normalized);
+  if (!single) return null;
+
+  const amount = parseAmount(single[1] as string);
   if (!Number.isFinite(amount) || amount <= 0) return null;
 
-  const unit = (match[2] as string).trim().replace(/\.$/, '');
-  if (!PACK_UNITS.has(unit) && !PACK_UNITS.has(UNIT_ALIASES[unit] ?? unit)) return null;
-
-  return { amount, unit };
+  const unit = knownUnit((single[2] as string).trim().replace(/\.$/, ''));
+  return unit === null ? null : { amount, unit };
 }
 
 function contradicts(termTokens: string[], descriptionTokens: string[]): boolean {
@@ -220,6 +274,31 @@ function effectivePrice(item: KrogerProductItem): number {
     : item.price.regular;
 }
 
+/** The weight/volume the size states, plus a count reading for multi-packs. */
+function readingsOf(pack: PackSize): PackReading[] {
+  if ((COUNT_UNITS[pack.unit] ?? false) === true) {
+    return [{ family: 'count', canonicalAmount: pack.amount, displayAmount: pack.amount, displayUnit: pack.unit }];
+  }
+  const scale = canonicalUnit(pack.unit);
+  const readings: PackReading[] = [
+    {
+      family: scale.family,
+      canonicalAmount: pack.amount * scale.factor,
+      displayAmount: pack.amount,
+      displayUnit: pack.unit,
+    },
+  ];
+  if (pack.count !== undefined) {
+    readings.push({
+      family: 'count',
+      canonicalAmount: pack.count,
+      displayAmount: pack.count,
+      displayUnit: 'ct',
+    });
+  }
+  return readings;
+}
+
 function packOptions(
   products: KrogerProduct[],
   need: Need | null,
@@ -236,39 +315,37 @@ function packOptions(
         continue;
       }
 
-      const packScale = canonicalUnit(pack.unit);
-      const packCanonical = pack.amount * packScale.factor;
-      let packs = 1;
-      let leftover = 0;
-
-      if (need !== null) {
-        const needScale = canonicalUnit(need.unit ?? 'each');
-        if (needScale.family !== packScale.family) {
-          // A pound of tomatoes cannot become a can count without a deliberate
-          // human choice, so the line goes to the picker rather than guessing.
-          unparsed.push(product);
-          continue;
-        }
-        const needCanonical = need.quantity * needScale.factor;
-        packs = Math.max(1, Math.ceil(round(needCanonical / packCanonical, 9)));
-        // Spec §7: leftover is in the pack's own unit, never the line's.
-        const needInPackUnit = needCanonical / packScale.factor;
-        leftover = round(Math.max(0, packs * pack.amount - needInPackUnit), 6);
+      const readings = readingsOf(pack);
+      // A pound of tomatoes cannot become a can count without a deliberate
+      // human choice, so only readings in the need's family can be priced.
+      const needScale = need === null ? null : canonicalUnit(need.unit ?? 'each');
+      const usable =
+        needScale === null ? readings.slice(0, 1) : readings.filter((r) => r.family === needScale.family);
+      if (needScale !== null && usable.length === 0) {
+        unparsed.push(product);
+        continue;
       }
 
       const price = effectivePrice(item);
-      options.push({
-        product,
-        item,
-        pack,
-        packs,
-        leftover,
-        lineCost: packs * price,
-        unitPrice:
-          item.regularPerUnitEstimate !== undefined && item.regularPerUnitEstimate > 0
-            ? item.regularPerUnitEstimate
-            : price / packCanonical,
-      });
+      for (const reading of usable) {
+        let packs = 1;
+        let leftover = 0;
+        if (need !== null) {
+          const needCanonical = need.quantity * (needScale?.factor ?? 1);
+          packs = Math.max(1, Math.ceil(round(needCanonical / reading.canonicalAmount, 9)));
+          const needInPackUnit = needCanonical / (reading.displayAmount === 0 ? 1 : reading.canonicalAmount / reading.displayAmount);
+          leftover = round(Math.max(0, packs * reading.displayAmount - needInPackUnit), 6);
+        }
+        options.push({
+          product,
+          item,
+          reading,
+          packs,
+          leftover,
+          lineCost: packs * price,
+          unitPrice: price / reading.canonicalAmount,
+        });
+      }
     }
   }
 
@@ -277,7 +354,7 @@ function packOptions(
 
 function choiceOf(option: Option): MatchChoice {
   return {
-    upc: option.item.upc,
+    upc: option.item.itemId,
     productName: option.product.description,
     sizeText: option.item.size,
     priceRegular: option.item.price.regular,
@@ -312,6 +389,16 @@ function cleanScoreOf(statement: string | null): number | null {
   const lowered = statement.toLowerCase();
   const hits = markers.filter((marker) => lowered.includes(marker)).length;
   return Math.max(0, Math.min(100, 100 - 8 * hits));
+}
+
+/** First panel's statement; the probe showed the array is absent, empty or populated. */
+function statementOf(product: KrogerProduct): string | null {
+  const panels = product.nutritionInformation;
+  if (panels === null || panels.length === 0) return null;
+  const statement = panels[0]?.ingredientStatement;
+  if (statement === undefined) return null;
+  const trimmed = statement.trim();
+  return trimmed.length === 0 ? null : trimmed;
 }
 
 function emptyMatch(confidence: 'needs-pick' | 'unmatched', choices: MatchChoice[]): LineMatch {
@@ -356,7 +443,7 @@ export function matchLine(input: {
     return emptyMatch(
       'needs-pick',
       survivors.map((product) => ({
-        upc: product.upc,
+        upc: product.items[0]?.itemId ?? product.upc,
         productName: product.description,
         sizeText: product.items[0]?.size ?? null,
         priceRegular: product.items[0]?.price.regular ?? null,
@@ -366,10 +453,13 @@ export function matchLine(input: {
       })),
     );
   }
-
-  // Spec §6.4: prefer the lowest unit price when several sizes exist.
-  const best = [...options].sort((a, b) => a.unitPrice - b.unitPrice)[0] as Option;
   const byCost = [...options].sort((a, b) => a.lineCost - b.lineCost);
+  // Spec §6.4: prefer the lowest unit price when several sizes exist. The unit
+  // price is computed from the parsed size — the recording has no estimate
+  // field. Without a quantity there is nothing to price per unit, so the
+  // cheapest package wins instead of comparing incompatible unit families.
+  const best =
+    need === null ? (byCost[0] as Option) : ([...options].sort((a, b) => a.unitPrice - b.unitPrice)[0] as Option);
   const cheapest = byCost[0] as Option;
   const cheapestForm = formSignature(cheapest.product.description);
   const ambiguousForm = byCost.some(
@@ -382,20 +472,19 @@ export function matchLine(input: {
     return emptyMatch('needs-pick', byCost.map(choiceOf));
   }
 
-  const statement = best.product.nutritionInformation?.ingredientStatement ?? null;
-  const summary = statement === null || statement.trim().length === 0 ? null : statement.trim();
+  const summary = statementOf(best.product);
 
   return {
     confidence: 'matched',
-    upc: best.item.upc,
+    upc: best.item.itemId,
     productName: best.product.description,
     sizeText: best.item.size,
     priceRegular: best.item.price.regular,
     pricePromo: best.item.price.promo ?? null,
     packs: best.packs,
-    lineCost: best.lineCost,
+    lineCost: round(best.lineCost, 2),
     leftover: need === null ? null : best.leftover,
-    leftoverUnit: need === null ? null : best.pack.unit,
+    leftoverUnit: need === null ? null : best.reading.displayUnit,
     choices: [],
     ingredientSummary: summary,
     cleanScore: cleanScoreOf(summary),

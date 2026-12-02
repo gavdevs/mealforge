@@ -78,4 +78,57 @@ describe('migrations on existing data', () => {
     // foreign keys are re-enabled after migrating
     expect(db.$client.pragma('foreign_keys', { simple: true })).toBe(1);
   });
+
+  it('0003 adds nullable quantity/unit without backfilling from quantity_text', () => {
+    // A database that stopped at 0002 — an existing household upgrading.
+    tmp = mkdtempSync(join(tmpdir(), 'mealforge-mig-'));
+    mkdirSync(join(tmp, 'meta'), { recursive: true });
+    const journal = JSON.parse(readFileSync(join(MIGRATIONS, 'meta/_journal.json'), 'utf8')) as {
+      entries: Array<{ tag: string }>;
+    };
+    const applied = journal.entries.slice(0, 3);
+    for (const entry of applied) {
+      cpSync(join(MIGRATIONS, `${entry.tag}.sql`), join(tmp, `${entry.tag}.sql`));
+      const [prefix] = entry.tag.split('_');
+      cpSync(
+        join(MIGRATIONS, `meta/${prefix}_snapshot.json`),
+        join(tmp, `meta/${prefix}_snapshot.json`),
+      );
+    }
+    writeFileSync(
+      join(tmp, 'meta/_journal.json'),
+      JSON.stringify({ ...journal, entries: applied }),
+    );
+
+    const db = createDb(':memory:');
+    migrateDb(db, tmp);
+    db.$client.exec(`
+      INSERT INTO recipes (id, title, steps_markdown, created_at, updated_at)
+        VALUES (1, 'Chili', '1. Simmer.', 1751000000000, 1751000000000);
+      INSERT INTO meal_plans (id, status, created_at, updated_at)
+        VALUES (1, 'active', 1751600000000, 1751600000000);
+      INSERT INTO grocery_items (plan_id, name, normalized_key, quantity_text, checked)
+        VALUES (1, 'flour', 'flour|ml', '2 ¼ cups', 1);
+    `);
+
+    // The boot path: 0003 is pending.
+    migrateDb(db, MIGRATIONS);
+
+    const row = db.$client
+      .prepare('SELECT name, quantity, unit, quantity_text, checked FROM grocery_items')
+      .get() as {
+      name: string;
+      quantity: number | null;
+      unit: string | null;
+      quantity_text: string;
+      checked: number;
+    };
+    expect(row.name).toBe('flour');
+    expect(row.quantity_text).toBe('2 ¼ cups');
+    expect(row.checked).toBe(1);
+    // never reverse-parsed out of the display string
+    expect(row.quantity).toBeNull();
+    expect(row.unit).toBeNull();
+  });
+});
 });

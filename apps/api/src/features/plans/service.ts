@@ -237,6 +237,8 @@ export function pushMealPlan(db: Db, input: PushMealPlanInput): PushMealPlanResu
           .set({
             name: item.name,
             quantityText: item.quantityText,
+            quantity: item.quantity,
+            unit: item.unit,
             section: item.section,
             sortOrder: item.sortOrder,
           })
@@ -249,6 +251,8 @@ export function pushMealPlan(db: Db, input: PushMealPlanInput): PushMealPlanResu
             name: item.name,
             normalizedKey: item.normalizedKey,
             quantityText: item.quantityText,
+            quantity: item.quantity,
+            unit: item.unit,
             section: item.section,
             sortOrder: item.sortOrder,
           })
