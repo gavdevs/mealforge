@@ -26,7 +26,9 @@ const nutritionPanelSchema = z.object({
   servingsPerPackage: z.union([z.number(), z.object({ value: z.number().optional() })]).nullish(),
   servingSize: z
     .object({
-      quantity: z.number(),
+      // live data: servingSize can be present without a quantity
+      // (e.g. { unitOfMeasure: {} } on Fresh Medium Ripe Avocado, 2026-12-02)
+      quantity: z.number().optional(),
       unitOfMeasure: z.object({ abbreviation: z.string().optional() }).optional(),
     })
     .nullish(),
