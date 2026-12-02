@@ -192,4 +192,21 @@ describe('createKrogerClient', () => {
     expect(request?.url.pathname).toBe('/v1/locations');
     expect(request?.url.searchParams.get('filter.zipCode.near')).toBe('84414');
   });
+
+  it('unwraps the single-location response (live shape: { data: [location] })', async () => {
+    const config: KrogerConfig = {
+      baseUrl: 'https://api.kroger.test/v1',
+      clientId: 'test-id',
+      clientSecret: 'test-secret',
+      redirectUri: 'https://meals.example.test/kroger/callback',
+    };
+    const fake = fakeKrogerFetch();
+    const client = createKrogerClient({ config, fetch: fake.fetch, now: () => NOW });
+
+    const store = await client.searchLocation(SMITHS_LOCATION_ID);
+
+    expect(store).not.toBeNull();
+    expect(store?.locationId).toBe(SMITHS_LOCATION_ID);
+    expect(store?.name.length ?? 0).toBeGreaterThan(0);
+  });
 });

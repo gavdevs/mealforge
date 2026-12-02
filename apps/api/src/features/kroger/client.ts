@@ -291,11 +291,12 @@ export function createKrogerClient(options: {
       );
       if (response.status === 404) return null;
       if (!response.ok) throw httpError(response.status);
-      const parsed = locationSchema.safeParse(await response.json());
+      // the live single-location endpoint wraps the location like the list one
+      const parsed = locationsResponseSchema.safeParse(await response.json());
       if (!parsed.success) {
         throw malformed('location', parsed.error.issues[0]?.message ?? 'no detail');
       }
-      return parsed.data;
+      return parsed.data.data[0] ?? null;
     },
 
     async addToCart(
