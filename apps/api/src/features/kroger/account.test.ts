@@ -3,6 +3,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { createDb, type Db, migrateDb } from '../../db/client';
+import { krogerEnv, TOKEN_KEY } from './__fixtures__/account';
 import { createAccountStore } from './account';
 
 const NOW = Date.UTC(2026, 11, 2, 12, 0, 0);

@@ -146,7 +146,17 @@ export function fakeKrogerFetch(options: FakeKrogerOptions = {}): FakeKroger {
   return {
     fetch: fetchImpl as typeof fetch,
     requests,
-    tokenRequests: () => requests.filter((r) => r.url.pathname.endsWith('/connect/oauth2/token')),
+    tokenRequests: () =>
+      requests.filter(
+        (r) =>
+          r.url.pathname.endsWith('/connect/oauth2/token') && grantOf(r) === 'client_credentials',
+      ),
+    userTokenRequests: () =>
+      requests.filter((r) => {
+        if (!r.url.pathname.endsWith('/connect/oauth2/token')) return false;
+        const grant = grantOf(r);
+        return grant === 'authorization_code' || grant === 'refresh_token';
+      }),
     productRequests: () =>
       requests.filter(
         (r) => r.url.pathname.endsWith('/products') || r.url.pathname.endsWith('/locations'),

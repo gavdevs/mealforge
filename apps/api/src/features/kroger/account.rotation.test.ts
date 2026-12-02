@@ -7,6 +7,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import { createDb, type Db, migrateDb } from '../../db/client';
 import { krogerEnv, seedLinkedAccount } from './__fixtures__/account';
+import { fakeKrogerFetch, formOf } from './__fixtures__/fakeFetch';
+import { createAccount } from './account';
 
 const NOW = Date.UTC(2026, 11, 2, 12, 0, 0);
 const MINUTE = 60 * 1000;
@@ -110,6 +112,30 @@ describe('user token lifecycle', () => {
     // never retried: one POST, then dead
     expect(fake.userTokenRequests()).toHaveLength(1);
     expect(await messageOf(tokens.accessToken())).toContain('link_kroger_account');
+  });
+
+  it('keeps the account when the token endpoint is rate-limited, and the failure is retryable', async () => {
+    seedLinkedAccount(db, krogerEnv(), NOW);
+    expireNow();
+    const fake = fakeKrogerFetch({ userTokenStatus: 429 });
+    const tokens = manager(fake);
+
+    const message = await messageOf(tokens.accessToken());
+
+    expect(message).toMatch(/retry|HTTP 429/i);
+    expect(message).not.toContain('link_kroger_account');
+    // a 429 is not invalid_grant: the row survives, so a later retry can refresh
+    expect(db.$client.prepare('SELECT * FROM kroger_account').get()).toBeDefined();
+    expect(await messageOf(tokens.accessToken())).toContain('429');
+
+    const healthy = fakeKrogerFetch();
+    const recovered = createAccount({
+      db,
+      env: krogerEnv(),
+      fetch: healthy.fetch,
+      now: () => NOW,
+    });
+    expect(await recovered.accessToken()).toBe('synthetic-user-access-1');
   });
 
   it('forgets the cached access token on unlink and refuses to serve one', async () => {

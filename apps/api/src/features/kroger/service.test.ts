@@ -121,6 +121,16 @@ describe('pricePlan', () => {
       .productRequests()
       .map((request) => request.url.searchParams.get('filter.term'));
     expect(terms.sort()).toEqual(['cilantro', 'ground beef', 'olive oil', 'whole milk']);
+
+    // §4/§9: the active plan's matches persist so the grocery page can show them
+    const rows = db.$client
+      .prepare(
+        'SELECT product_name, upc, confidence, packs, line_cost, clean_score FROM kroger_line_matches ORDER BY product_name',
+      )
+      .all() as Array<Record<string, unknown>>;
+    expect(rows).toHaveLength(4);
+    expect(rows.every((row) => row.confidence === 'matched')).toBe(true);
+    expect(rows.map((row) => row.upc)).toContain('0001111063987');
   });
 
   it('sums non-manual lines into the plan subtotal and manual ones into extras', async () => {
@@ -273,18 +283,18 @@ describe('pricePlan', () => {
 });
 
 describe('krogerStatus', () => {
-  it('reports the configured store and that no account is linked (stage 1 is read-only)', () => {
-    const status = createKrogerService(deps(fakeKrogerFetch())).status();
+  it('reports the configured store and that no account is linked', async () => {
+    const status = await createKrogerService(deps(fakeKrogerFetch())).status(testDb());
     expect(status.linked).toBe(false);
     expect(status.expiresAt).toBeNull();
     expect(status.modality).toBe('PICKUP');
     expect(status.store?.locationId).toBe(SMITHS_LOCATION_ID);
   });
 
-  it('reports a null store when nothing is configured', () => {
-    const status = createKrogerService(
+  it('reports a null store when nothing is configured', async () => {
+    const status = await createKrogerService(
       deps(fakeKrogerFetch(), { KROGER_LOCATION_ID: undefined }),
-    ).status();
+    ).status(testDb());
     expect(status.store).toBeNull();
     expect(status.linked).toBe(false);
   });

@@ -18,6 +18,74 @@ const MIGRATIONS = new URL('./migrations', import.meta.url).pathname;
  * old-model data through the REAL migrator (not hand-split SQL) exactly like
  * the app boot does, and asserts the household's data survives.
  */
+describe('0004 kroger tables', () => {
+  it('creates the four §4 tables on a database that predates them', () => {
+    const db = createDb(':memory:');
+    migrateDb(db, MIGRATIONS);
+
+    const columns = (table: string): string[] =>
+      (
+        db.$client.prepare(`SELECT name FROM pragma_table_info('${table}')`).all() as Array<{
+          name: string;
+        }>
+      ).map((row) => row.name);
+
+    expect(columns('kroger_account').sort()).toEqual([
+      'access_token',
+      'expires_at',
+      'id',
+      'key_version',
+      'linked_at',
+      'refresh_token',
+      'scope',
+      'updated_at',
+    ]);
+    expect(columns('kroger_settings').sort()).toEqual([
+      'chain',
+      'id',
+      'location_id',
+      'modality',
+      'store_name',
+      'updated_at',
+    ]);
+    expect(columns('kroger_line_matches')).toContain('plan_id');
+    expect(columns('kroger_cart_pushes').sort()).toEqual([
+      'id',
+      'modality',
+      'plan_id',
+      'price_at_push',
+      'product_name',
+      'pushed_at',
+      'quantity',
+      'upc',
+    ]);
+
+    // single-row tables: a second insert at id = 1 is refused
+    db.$client.exec(`
+      INSERT INTO kroger_settings (id, location_id, chain, store_name, updated_at)
+        VALUES (1, '70600279', 'SMITHS', 'North Ogden', 0);
+    `);
+    expect(() =>
+      db.$client.exec(`
+        INSERT INTO kroger_settings (id, location_id, chain, store_name, updated_at)
+          VALUES (1, '70600131', 'SMITHS', 'Harrison', 0);
+      `),
+    ).toThrow();
+
+    // plan-scoped rows cascade away with the plan
+    db.$client.exec(`
+      INSERT INTO meal_plans (id, status, created_at, updated_at)
+        VALUES (7, 'upcoming', 0, 0);
+      INSERT INTO kroger_cart_pushes (plan_id, upc, quantity, product_name, modality, pushed_at)
+        VALUES (7, '0001111040138', 1, 'Milk', 'PICKUP', 0);
+    `);
+    db.$client.exec('DELETE FROM meal_plans WHERE id = 7');
+    expect(
+      (db.$client.prepare('SELECT COUNT(*) AS c FROM kroger_cart_pushes').get() as { c: number }).c,
+    ).toBe(0);
+  });
+});
+
 describe('migrations on existing data', () => {
   let tmp: string;
 

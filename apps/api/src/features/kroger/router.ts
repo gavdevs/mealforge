@@ -37,6 +37,13 @@ export function createKrogerRouter(deps: KrogerDeps = DEFAULT_DEPS) {
     pricePlan: publicProcedure
       .input(planIdInput)
       .query(({ ctx, input }) => service.pricePlan(ctx.db, input.planId)),
+    // §8: the grocery page's read of what the last pricing run picked.
+    matches: publicProcedure
+      .input(z.object({ planId: z.number().int().positive() }))
+      .query(({ ctx, input }) => service.matches(ctx.db, input.planId)),
+    refreshMatches: publicProcedure
+      .input(z.object({ planId: z.number().int().positive() }))
+      .mutation(({ ctx, input }) => service.pricePlan(ctx.db, input.planId)),
     pushCart: publicProcedure
       .input(
         z
