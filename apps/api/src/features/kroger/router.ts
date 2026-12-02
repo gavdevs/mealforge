@@ -61,6 +61,31 @@ export function createKrogerRouter(deps: KrogerDeps = DEFAULT_DEPS) {
           modality: input.modality as Modality | undefined,
         }),
       ),
+    pushChoices: publicProcedure
+      .input(
+        z.object({
+          planId: z.number().int().positive().optional(),
+          confirm: z.boolean().default(false),
+          modality: modalitySchema.optional(),
+          picks: z
+            .array(
+              z.object({
+                name: z.string().min(1),
+                upc: z.string().min(1),
+                quantity: z.number().int().positive(),
+              }),
+            )
+            .min(1),
+        }),
+      )
+      .mutation(({ ctx, input }) =>
+        service.pushChoices(ctx.db, {
+          planId: input.planId,
+          confirm: input.confirm,
+          ...(input.modality !== undefined ? { modality: input.modality as Modality } : {}),
+          picks: input.picks,
+        }),
+      ),
   });
 }
 

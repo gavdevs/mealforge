@@ -13,6 +13,7 @@ import { addManualItem } from '../grocery/service';
 import { pushMealPlan } from '../plans/service';
 import { krogerEnv, seedLinkedAccount } from './__fixtures__/account';
 import { type FakeKroger, fakeKrogerFetch } from './__fixtures__/fakeFetch';
+import { productsPayload } from './__fixtures__/productsResponse';
 import { createKrogerService, type KrogerDeps } from './service';
 
 const NOW = Date.UTC(2026, 11, 2, 12, 0, 0);
@@ -103,10 +104,19 @@ function unparsableSizeResponse(): unknown {
   };
 }
 
-function cartBody(fake: FakeKroger): Array<{ upc: string; quantity: number }> {
-  const request = fake.cartRequests()[0];
+function cartBody(
+  fake: FakeKroger,
+  index = 0,
+): Array<{ upc: string; quantity: number; allowSubstitutes?: boolean }> {
+  const request = fake.cartRequests()[index];
   const body = typeof request?.init?.body === 'string' ? JSON.parse(request.init.body) : null;
-  return (body as { items?: Array<{ upc: string; quantity: number }> } | null)?.items ?? [];
+  return (
+    (
+      body as {
+        items?: Array<{ upc: string; quantity: number; allowSubstitutes?: boolean }>;
+      } | null
+    )?.items ?? []
+  );
 }
 
 describe('pushPlan', () => {
@@ -489,5 +499,159 @@ describe('status and unlink', () => {
     );
     expect(message).toContain('link_kroger_account');
     expect(fake.cartRequests()).toHaveLength(0);
+  });
+
+  it('always asks the store to allow substitutions on every cart item', async () => {
+    const planId = planWithExtras(db);
+    seedLinkedAccount(db, krogerEnv(), NOW);
+    const fake = fakeKrogerFetch({ products: RECORDED });
+
+    await createKrogerService(deps(fake)).pushPlan(db, {
+      planId,
+      confirm: true,
+      modality: 'PICKUP',
+    });
+
+    const items = cartBody(fake);
+    expect(items.length).toBeGreaterThan(0);
+    expect(items.every((item) => item.allowSubstitutes === true)).toBe(true);
+  });
+});
+
+describe('pushChoices (additions for needs-pick lines, spec §12 additions path)', () => {
+  // needs-pick lines carry priced choices; the pick API records a human choice
+  // so the additions can ride one cart/add with the same safeguards as pushPlan:
+  // preview-first, one write, per-UPC ledger guard (the plan-level guard would
+  // refuse additions to an already-pushed plan).
+  let db: Db;
+
+  beforeEach(() => {
+    db = testDb();
+  });
+
+  function unparsableNeed(): unknown {
+    return unparsableSizeResponse();
+  }
+
+  async function planWithNeedsPick(): Promise<{ planId: number; upc: string }> {
+    const pushed = pushMealPlan(db, {
+      meals: [
+        {
+          mealType: 'dinner',
+          recipe: recipe('Supper', [
+            { name: 'ground beef', quantity: 1.5, unit: 'lb', section: 'meat-seafood' },
+            { name: 'nori', quantity: 2, unit: 'ct', section: 'other' },
+          ]),
+        },
+      ],
+    });
+    await createKrogerService(
+      deps(
+        fakeKrogerFetch({
+          productsRawByTerm: { nori: unparsableNeed(), 'ground beef': { data: [] } },
+        }),
+      ),
+    ).pricePlan(db, pushed.planId);
+    const matches = createKrogerService(deps(fakeKrogerFetch({ products: RECORDED }))).matches(
+      db,
+      pushed.planId,
+    );
+    const nori = matches.find((m) => m.name === 'nori');
+    if (nori === undefined || nori.choices[0] === undefined)
+      throw new Error('no needs-pick choices');
+    return { planId: pushed.planId, upc: nori.choices[0].upc };
+  }
+
+  it('previews without confirm and performs zero HTTP writes', async () => {
+    const { planId, upc } = await planWithNeedsPick();
+    seedLinkedAccount(db, krogerEnv(), NOW);
+    const fake = fakeKrogerFetch({ products: RECORDED });
+
+    const preview = await createKrogerService(deps(fake)).pushChoices(db, {
+      planId,
+      confirm: false,
+      picks: [{ name: 'nori', upc, quantity: 2 }],
+    });
+
+    expect(fake.cartRequests()).toHaveLength(0);
+    expect(preview.confirmRequired).toBe(true);
+    expect(preview.planned.map((line) => line.upc)).toEqual([upc]);
+    expect(preview.pushed).toEqual([]);
+  });
+
+  it('refuses a pick whose upc is not one of the line choices', async () => {
+    const { planId } = await planWithNeedsPick();
+    seedLinkedAccount(db, krogerEnv(), NOW);
+    const fake = fakeKrogerFetch({ products: RECORDED });
+
+    const message = await messageOf(
+      createKrogerService(deps(fake)).pushChoices(db, {
+        planId,
+        confirm: true,
+        picks: [{ name: 'nori', upc: '0000000099999', quantity: 1 }],
+      }),
+    );
+
+    expect(message).toContain('nori');
+    expect(fake.cartRequests()).toHaveLength(0);
+  });
+
+  it('refuses a pick whose upc the plan already pushed (per-UPC ledger guard)', async () => {
+    const { planId, upc } = await planWithNeedsPick();
+    seedLinkedAccount(db, krogerEnv(), NOW);
+    const service = createKrogerService(deps(fakeKrogerFetch({ products: RECORDED })));
+
+    await service.pushChoices(db, {
+      planId,
+      confirm: true,
+      picks: [{ name: 'nori', upc, quantity: 2 }],
+    });
+    const message = await messageOf(
+      service.pushChoices(db, {
+        planId,
+        confirm: true,
+        picks: [{ name: 'nori', upc, quantity: 2 }],
+      }),
+    );
+
+    expect(message).toContain('already pushed');
+  });
+
+  it('adds to an already-pushed plan: one cart write with substitutions, ledger rows per UPC', async () => {
+    const { planId, upc } = await planWithNeedsPick();
+    seedLinkedAccount(db, krogerEnv(), NOW);
+    // pushPlan re-prices; both pushes must see the same responses so the
+    // stored choices survive the whole-plan push.
+    const fake = fakeKrogerFetch({
+      products: RECORDED,
+      productsRawByTerm: {
+        nori: unparsableNeed(),
+        'ground beef': productsPayload('products-ground-beef.json'),
+      },
+    });
+    const service = createKrogerService(deps(fake));
+
+    // the whole-plan push lands first (matched lines only)
+    await service.pushPlan(db, { planId, confirm: true, modality: 'PICKUP' });
+    const writesAfterPlan = fake.cartRequests().length;
+
+    const result = await service.pushChoices(db, {
+      planId,
+      confirm: true,
+      picks: [{ name: 'nori', upc, quantity: 2 }],
+    });
+
+    expect(fake.cartRequests()).toHaveLength(writesAfterPlan + 1);
+    const items = cartBody(fake, fake.cartRequests().length - 1);
+    expect(items.find((item) => item.upc === upc)?.quantity).toBe(2);
+    expect(items.find((item) => item.upc === upc)?.allowSubstitutes).toBe(true);
+    expect(result.pushed.map((line) => line.upc)).toEqual([upc]);
+    expect(result.failed).toEqual([]);
+
+    const rows = db.$client
+      .prepare('SELECT upc, quantity, plan_id FROM kroger_cart_pushes ORDER BY id')
+      .all() as Array<Record<string, unknown>>;
+    expect(rows.map((row) => row.upc)).toContain(upc);
+    expect(rows.every((row) => row.plan_id === planId)).toBe(true);
   });
 });

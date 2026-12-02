@@ -21,6 +21,7 @@ import { authorizeUrl, oauthStates, STATE_TTL_MS } from './oauth';
 import {
   cartPayload,
   intendToPush,
+  type PushLine,
   type PushResult,
   planAlreadyPushed,
   recordPushes,
@@ -48,6 +49,30 @@ export interface PushInput {
   planId?: number | undefined;
   confirm: boolean;
   modality?: Modality | undefined;
+}
+
+/** One human choice for a needs-pick (or matched) line: the chosen candidate. */
+export interface ChoicePick {
+  name: string;
+  upc: string;
+  quantity: number;
+}
+
+export interface PushChoicesInput {
+  planId?: number | undefined;
+  confirm: boolean;
+  modality?: Modality | undefined;
+  picks: ChoicePick[];
+}
+
+export interface PushChoicesResult {
+  planId: number;
+  store: PricedPlan['store'];
+  modality: Modality;
+  confirmRequired: boolean;
+  planned: PushLine[];
+  pushed: PushLine[];
+  failed: PushLine[];
 }
 
 export interface LinkStart {
@@ -87,6 +112,7 @@ export interface KrogerService {
   linkStart(): LinkStart;
   completeLink(db: Db, code: string): Promise<void>;
   pushPlan(db: Db, input: PushInput): Promise<PushResult>;
+  pushChoices(db: Db, input: PushChoicesInput): Promise<PushChoicesResult>;
   unlink(db: Db): void;
 }
 
@@ -426,6 +452,144 @@ export function createKrogerService(options: KrogerDeps): KrogerService {
         skipped,
         failed: [],
       };
+    },
+
+    /** Spec §12 additions path: push explicit picks for needs-pick lines (or
+     * extra candidates the human wants) into an already-priced, possibly
+     * already-pushed plan. Every pick is validated against the line's stored
+     * choices, and the ledger guards each UPC individually — the plan-level
+     * guard would refuse additions to a pushed plan outright. */
+    async pushChoices(db: Db, input: PushChoicesInput): Promise<PushChoicesResult> {
+      const plan = requirePlan(db, input.planId);
+      const modality: Modality = input.modality ?? 'PICKUP';
+      // Stored state only: re-pricing here would overwrite the stored choices
+      // the picks validate against (and the search cache may not cover them).
+      const store = resolveStore(db, options.env);
+      if (store === null) {
+        throw new TRPCError({
+          code: 'PRECONDITION_FAILED',
+          message: 'no store is set: run set_store (or search_stores) first',
+        });
+      }
+
+      const base = {
+        planId: plan.planId,
+        store,
+        modality,
+      };
+
+      if (createAccountStore({ db, env: options.env, now: options.now }).describe() === null) {
+        throw new TRPCError({
+          code: 'PRECONDITION_FAILED',
+          message:
+            'no Kroger account is linked: run link_kroger_account, open the url it returns, approve access, then push again',
+        });
+      }
+      if (input.picks.length === 0) {
+        throw new TRPCError({
+          code: 'PRECONDITION_FAILED',
+          message: 'no picks to push: pass at least one {name, upc, quantity}',
+        });
+      }
+
+      const stored = this.matches(db, plan.planId);
+      const pushedUpcs = new Set(
+        db
+          .select({ upc: krogerCartPushes.upc })
+          .from(krogerCartPushes)
+          .where(eq(krogerCartPushes.planId, plan.planId))
+          .all()
+          .map((row) => row.upc),
+      );
+
+      const planned: PushLine[] = [];
+      const failed: PushLine[] = [];
+      for (const pick of input.picks) {
+        const fail = (reason: string): void => {
+          failed.push({
+            name: pick.name,
+            upc: pick.upc,
+            quantity: 0,
+            productName: null,
+            lineCost: null,
+            reason,
+          });
+        };
+        const line = stored.find((match) => match.name === pick.name);
+        if (line === undefined) {
+          fail('no priced line with this name: price the plan first');
+          continue;
+        }
+        const choice = line.choices.find((candidate) => candidate.upc === pick.upc);
+        const isChosenUpc = line.upc === pick.upc;
+        if (!isChosenUpc && choice === undefined) {
+          fail('upc is not one of the stored choices for this line');
+          continue;
+        }
+        if (!Number.isInteger(pick.quantity) || pick.quantity < 1) {
+          fail('quantity must be a whole number of at least 1');
+          continue;
+        }
+        if (pushedUpcs.has(pick.upc)) {
+          fail(
+            "this upc was already pushed for the plan: remove it manually in the Smith's app first",
+          );
+          continue;
+        }
+        planned.push({
+          name: pick.name,
+          upc: pick.upc,
+          quantity: pick.quantity,
+          productName: choice?.productName ?? line.productName,
+          lineCost: choice?.lineCost ?? null,
+        });
+      }
+
+      if (!input.confirm) {
+        return { ...base, confirmRequired: true, planned, pushed: [], failed };
+      }
+      if (planned.length === 0) {
+        throw new TRPCError({
+          code: 'PRECONDITION_FAILED',
+          message: `no valid picks: ${failed.map((f) => `${f.name} — ${f.reason}`).join('; ')}`,
+        });
+      }
+
+      const { client } = pricingDeps();
+      await writeCart({
+        client,
+        tokens: tokens(db),
+        store,
+        items: planned.map((line) => ({ upc: line.upc as string, quantity: line.quantity })),
+      });
+      recordPushes(
+        db,
+        plan.planId,
+        planned.map(
+          (line): PricedLine => ({
+            name: line.name,
+            isManual: false,
+            quantityText: '',
+            confidence: 'matched',
+            upc: line.upc,
+            productName: line.productName,
+            sizeText: null,
+            priceRegular: null,
+            pricePromo: null,
+            packs: line.quantity,
+            lineCost: line.lineCost,
+            leftover: null,
+            leftoverUnit: null,
+            ingredientSummary: null,
+            cleanScore: null,
+            choices: [],
+          }),
+        ),
+        modality,
+        options.now,
+      );
+
+      return { ...base, confirmRequired: false, planned, pushed: planned, failed };
     },
 
     unlink(db: Db): void {

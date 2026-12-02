@@ -230,6 +230,8 @@ const cartErrorSchema = z.object({
 export interface CartItem {
   upc: string;
   quantity: number;
+  /** Kroger cartItemModel field; the store picker may offer a substitute. */
+  allowSubstitutes?: boolean;
 }
 
 export interface KrogerClient {
@@ -331,7 +333,11 @@ export function createKrogerClient(options: {
           'content-type': 'application/json',
           accept: 'application/json',
         },
-        body: JSON.stringify({ items }),
+        body: JSON.stringify({
+          // Substitutions are always allowed (owner decision 2026-12-02): the
+          // shopper may swap an out-of-stock item instead of dropping it.
+          items: items.map((item) => ({ ...item, allowSubstitutes: true })),
+        }),
       });
       if (response.ok) return { status: 'ok' };
       // A refusal body is JSON in practice; an empty or non-JSON one is still a refusal.
