@@ -118,6 +118,9 @@ describe('createKrogerClient', () => {
       `Basic ${Buffer.from('synthetic-id:synthetic-secret').toString('base64')}`,
     );
     expect(String(token?.init?.body)).toContain('grant_type=client_credentials');
+    // without a scope the issued token carries no permissions: the products
+    // search rejects it with AUTH-1007 (verified live 2026-12-02)
+    expect(String(token?.init?.body)).toContain('scope=product.compact');
   });
 
   it('shares one token request between concurrent first calls', async () => {

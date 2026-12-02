@@ -246,7 +246,11 @@ export function createKrogerClient(options: {
         'content-type': 'application/x-www-form-urlencoded',
         accept: 'application/json',
       },
-      body: new URLSearchParams({ grant_type: 'client_credentials' }).toString(),
+      body: new URLSearchParams({
+        grant_type: 'client_credentials',
+        // no scope => a token with no permissions (AUTH-1007 on products)
+        scope: 'product.compact',
+      }).toString(),
     });
     if (!response.ok) throw httpError(response.status);
 
