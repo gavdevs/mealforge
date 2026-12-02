@@ -102,3 +102,70 @@ export const groceryItems = sqliteTable(
   },
   (t) => [unique().on(t.planId, t.normalizedKey)],
 );
+
+// --- Kroger linking, settings and the push ledger (spec §4, §9) -------------
+// One household per instance (P-1), so the account and settings tables hold
+// exactly one row at id = 1. Tokens are AES-256-GCM ciphertext; the nonce is
+// carried inside the ciphertext string, and key_version records which
+// KROGER_TOKEN_KEY sealed the row.
+
+export const krogerAccount = sqliteTable('kroger_account', {
+  id: integer('id').primaryKey(),
+  accessToken: text('access_token').notNull(),
+  refreshToken: text('refresh_token').notNull(),
+  keyVersion: integer('key_version').notNull().default(1),
+  // from the token response's expires_in — never hardcoded
+  expiresAt: integer('expires_at', { mode: 'timestamp_ms' }).notNull(),
+  scope: text('scope').notNull(),
+  linkedAt: integer('linked_at', { mode: 'timestamp_ms' }).notNull(),
+  updatedAt: integer('updated_at', { mode: 'timestamp_ms' }).notNull(),
+});
+
+export const krogerSettings = sqliteTable('kroger_settings', {
+  id: integer('id').primaryKey(),
+  locationId: text('location_id').notNull(),
+  chain: text('chain').notNull(),
+  storeName: text('store_name').notNull(),
+  modality: text('modality').notNull().default('PICKUP'),
+  updatedAt: integer('updated_at', { mode: 'timestamp_ms' }).notNull(),
+});
+
+// Temporary, plan-scoped (§9): deleted when the plan completes and swept after
+// seven days. Never a product catalog.
+export const krogerLineMatches = sqliteTable('kroger_line_matches', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  planId: integer('plan_id')
+    .notNull()
+    .references(() => mealPlans.id, { onDelete: 'cascade' }),
+  groceryItemId: integer('grocery_item_id').references(() => groceryItems.id, {
+    onDelete: 'cascade',
+  }),
+  upc: text('upc'),
+  productName: text('product_name'),
+  sizeText: text('size_text'),
+  priceRegular: real('price_regular'),
+  pricePromo: real('price_promo'),
+  packs: integer('packs'),
+  lineCost: real('line_cost'),
+  // 'matched' | 'needs-pick' | 'unmatched'
+  confidence: text('confidence').notNull(),
+  choicesJson: text('choices_json', { mode: 'json' }),
+  ingredientSummary: text('ingredient_summary'),
+  cleanScore: integer('clean_score'),
+  matchedAt: integer('matched_at', { mode: 'timestamp_ms' }).notNull(),
+});
+
+// The double-push guard: cart adds are additive and the cart cannot be read,
+// so a row here is the only evidence that a UPC was already sent.
+export const krogerCartPushes = sqliteTable('kroger_cart_pushes', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  planId: integer('plan_id')
+    .notNull()
+    .references(() => mealPlans.id, { onDelete: 'cascade' }),
+  upc: text('upc').notNull(),
+  quantity: integer('quantity').notNull(),
+  productName: text('product_name').notNull(),
+  priceAtPush: real('price_at_push'),
+  modality: text('modality').notNull(),
+  pushedAt: integer('pushed_at', { mode: 'timestamp_ms' }).notNull(),
+});

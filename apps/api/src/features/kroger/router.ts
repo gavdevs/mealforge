@@ -2,12 +2,17 @@ import { z } from 'zod';
 
 import { publicProcedure, router } from '../../trpcInit';
 import { createKrogerService, type KrogerDeps } from './service';
+import type { Modality } from './types';
 
 const DEFAULT_DEPS: KrogerDeps = {
   env: process.env,
   fetch: (...args: Parameters<typeof fetch>) => fetch(...args),
   now: Date.now,
 };
+
+export const modalitySchema = z.enum(['PICKUP', 'DELIVERY']);
+
+const planIdInput = z.object({ planId: z.number().int().positive().optional() }).default({});
 
 /**
  * Factory so tests can inject env/fetch/clock; production uses the defaults
@@ -17,10 +22,38 @@ export function createKrogerRouter(deps: KrogerDeps = DEFAULT_DEPS) {
   const service = createKrogerService(deps);
 
   return router({
-    status: publicProcedure.query(() => service.status()),
+    status: publicProcedure.query(({ ctx }) => service.status(ctx.db)),
+    searchStores: publicProcedure
+      .input(z.object({ zipCode: z.string().regex(/^\d{5}$/, 'use a five-digit US zip code') }))
+      .query(({ input }) => service.searchStores(input.zipCode)),
+    setStore: publicProcedure
+      .input(z.object({ locationId: z.string().min(1) }))
+      .mutation(({ ctx, input }) => service.setStore(ctx.db, input)),
+    linkStart: publicProcedure.mutation(() => service.linkStart()),
+    unlinkKrogerAccount: publicProcedure.mutation(({ ctx }) => {
+      service.unlink(ctx.db);
+      return service.status(ctx.db);
+    }),
     pricePlan: publicProcedure
-      .input(z.object({ planId: z.number().int().positive().optional() }).default({}))
+      .input(planIdInput)
       .query(({ ctx, input }) => service.pricePlan(ctx.db, input.planId)),
+    pushCart: publicProcedure
+      .input(
+        z
+          .object({
+            planId: z.number().int().positive().optional(),
+            confirm: z.boolean().default(false),
+            modality: modalitySchema.optional(),
+          })
+          .default({ confirm: false }),
+      )
+      .mutation(({ ctx, input }) =>
+        service.pushPlan(ctx.db, {
+          planId: input.planId,
+          confirm: input.confirm,
+          modality: input.modality as Modality | undefined,
+        }),
+      ),
   });
 }
 

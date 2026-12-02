@@ -178,9 +178,50 @@ function httpError(status: number): TRPCError {
   });
 }
 
+export type CartWriteResult =
+  | { status: 'ok' }
+  | { status: 'unauthorized'; message: string }
+  | { status: 'rejected'; message: string };
+
+function readCartFailure(status: number, raw: unknown, locationId: string): CartWriteResult {
+  const parsed = cartErrorSchema.safeParse(raw);
+  const first = parsed.success ? parsed.data.errors?.[0] : undefined;
+  const detail =
+    first === undefined
+      ? `HTTP ${status}`
+      : `${first.code ?? `HTTP ${status}`}: ${first.message ?? 'rejected'}`;
+  const store = ` for store ${locationId}`;
+  if (status === 401) {
+    return {
+      status: 'unauthorized',
+      message: `Kroger rejected the cart token${store}: the account needs re-linking (link_kroger_account)`,
+    };
+  }
+  return {
+    status: 'rejected',
+    message:
+      `Kroger rejected cart/add${store} (${detail}): the cart cannot be read or decremented through the API, ` +
+      "so check the Smith's app before trying again",
+  };
+}
+
+const cartErrorSchema = z.object({
+  errors: z
+    .array(z.object({ code: z.string().optional(), message: z.string().optional() }))
+    .optional(),
+});
+
+export interface CartItem {
+  upc: string;
+  quantity: number;
+}
+
 export interface KrogerClient {
   searchProducts(locationId: string, term: string): Promise<KrogerProduct[]>;
   searchLocations(zipCode: string): Promise<KrogerLocation[]>;
+  searchLocation(locationId: string): Promise<KrogerLocation | null>;
+  /** A refusal is returned as a value: business logic branches instead of catching. */
+  addToCart(accessToken: string, items: CartItem[], locationId: string): Promise<CartWriteResult>;
 }
 
 export function createKrogerClient(options: {
@@ -238,6 +279,48 @@ export function createKrogerClient(options: {
   }
 
   return {
+    async searchLocation(locationId: string): Promise<KrogerLocation | null> {
+      const response = await options.fetch(
+        `${baseUrl}/locations/${encodeURIComponent(locationId)}`,
+        {
+          headers: {
+            authorization: `Bearer ${await accessToken()}`,
+            accept: 'application/json',
+          },
+        },
+      );
+      if (response.status === 404) return null;
+      if (!response.ok) throw httpError(response.status);
+      const parsed = locationSchema.safeParse(await response.json());
+      if (!parsed.success) {
+        throw malformed('location', parsed.error.issues[0]?.message ?? 'no detail');
+      }
+      return parsed.data;
+    },
+
+    async addToCart(
+      accessTokenValue: string,
+      items: CartItem[],
+      locationId: string,
+    ): Promise<CartWriteResult> {
+      const response = await options.fetch(`${baseUrl}/cart/add`, {
+        method: 'PUT',
+        headers: {
+          authorization: `Bearer ${accessTokenValue}`,
+          'content-type': 'application/json',
+          accept: 'application/json',
+        },
+        body: JSON.stringify({ items }),
+      });
+      if (response.ok) return { status: 'ok' };
+      // A refusal body is JSON in practice; an empty or non-JSON one is still a refusal.
+      const raw: unknown = await response.json().then(
+        (body: unknown) => body,
+        () => ({}),
+      );
+      return readCartFailure(response.status, raw, locationId);
+    },
+
     async searchProducts(locationId: string, term: string): Promise<KrogerProduct[]> {
       const url = new URL(`${baseUrl}/products`);
       url.searchParams.set('filter.term', term);
