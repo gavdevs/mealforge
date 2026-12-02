@@ -193,7 +193,7 @@ describe('createKrogerClient', () => {
     expect(request?.url.searchParams.get('filter.zipCode.near')).toBe('84414');
   });
 
-  it('unwraps the single-location response (live shape: { data: [location] })', async () => {
+  it('unwraps the single-location response (live shape: { data: {location} })', async () => {
     const config: KrogerConfig = {
       baseUrl: 'https://api.kroger.test/v1',
       clientId: 'test-id',

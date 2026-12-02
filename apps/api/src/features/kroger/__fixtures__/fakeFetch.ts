@@ -123,8 +123,8 @@ export function fakeKrogerFetch(options: FakeKrogerOptions = {}): FakeKroger {
       const payload = locationsPayload() as { data: Array<{ locationId: string }> };
       const found = payload.data.find((entry) => entry.locationId === locationById[1]);
       if (options.locationStatus !== undefined) return response({}, options.locationStatus);
-      // the live single-location endpoint wraps the location like the list one
-      return found === undefined ? response({}, 404) : response({ data: [found] });
+      // the live single-location endpoint wraps the location as { data: {...} }
+      return found === undefined ? response({}, 404) : response({ data: found });
     }
 
     if (options.unauthorized === true) return response({}, 401);

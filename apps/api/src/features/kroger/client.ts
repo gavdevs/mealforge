@@ -72,6 +72,8 @@ const locationSchema = z.object({
 
 const locationsResponseSchema = z.object({ data: z.array(locationSchema) });
 
+const singleLocationResponseSchema = z.object({ data: locationSchema });
+
 const tokenResponseSchema = z.object({
   access_token: z.string().min(1),
   expires_in: z.number().positive(),
@@ -291,12 +293,12 @@ export function createKrogerClient(options: {
       );
       if (response.status === 404) return null;
       if (!response.ok) throw httpError(response.status);
-      // the live single-location endpoint wraps the location like the list one
-      const parsed = locationsResponseSchema.safeParse(await response.json());
+      // the live single-location endpoint wraps the location as { data: {...} }
+      const parsed = singleLocationResponseSchema.safeParse(await response.json());
       if (!parsed.success) {
         throw malformed('location', parsed.error.issues[0]?.message ?? 'no detail');
       }
-      return parsed.data.data[0] ?? null;
+      return parsed.data.data;
     },
 
     async addToCart(
