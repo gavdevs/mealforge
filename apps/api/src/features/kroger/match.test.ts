@@ -173,6 +173,128 @@ describe('parsePackSize', () => {
   });
 });
 
+describe('matchLine relevance against live misfires (2026-12-02)', () => {
+  // Live data: Kroger search "lime" returns both fresh limes ("Limes", plural)
+  // and Sprite ("Lemon-Lime", singular). Token equality alone made the soda a
+  // "covering" candidate while the real fruit was not.
+  it('prefers the plural-named fruit over a soda whose flavor word matches', () => {
+    const freshLimes = variant(milkProducts[0] as KrogerProduct, {
+      productId: '0000000004011',
+      upc: '0000000004011',
+      description: 'Fresh Small Limes - Each',
+      items: [
+        {
+          itemId: '0000000004011',
+          size: '1 each',
+          price: { regular: 0.25 },
+          inventory: { stockLevel: 'HIGH' },
+          fulfillment: { inStore: true, curbside: true, delivery: false },
+        },
+      ],
+    });
+    const sprite = variant(milkProducts[0] as KrogerProduct, {
+      productId: '0000000004012',
+      upc: '0000000004012',
+      description: 'Sprite® Lemon-Lime Caffeine Free Soda Cans',
+      items: [
+        {
+          itemId: '0000000004012',
+          size: '12 pk / 12 fl oz',
+          price: { regular: 11.99 },
+          inventory: { stockLevel: 'HIGH' },
+          fulfillment: { inStore: true, curbside: true, delivery: false },
+        },
+      ],
+    });
+    const match = matchLine({ line: line('lime', 2, 'each'), candidates: [sprite, freshLimes] });
+    expect(match.confidence).toBe('matched');
+    expect(match.productName).toBe('Fresh Small Limes - Each');
+    expect(match.lineCost).toBeCloseTo(0.5, 2);
+  });
+
+  // Live data: "asparagus" search returns a $1.39 4-oz baby food jar that
+  // mentions asparagus; with no quantity parsed, cheapest-package ranking
+  // picked it over the 1-lb vegetable.
+  it('never matches a derived product (baby food, soda, juice) for a raw ingredient', () => {
+    const greenAsparagus = variant(milkProducts[0] as KrogerProduct, {
+      productId: '0000000004021',
+      upc: '0000000004021',
+      description: 'Green Asparagus',
+      items: [
+        {
+          itemId: '0000000004021',
+          size: '1 lb',
+          price: { regular: 2.99 },
+          inventory: { stockLevel: 'HIGH' },
+          fulfillment: { inStore: true, curbside: true, delivery: false },
+        },
+      ],
+    });
+    const babyFood = variant(milkProducts[0] as KrogerProduct, {
+      productId: '0000000004022',
+      upc: '0000000004022',
+      description: 'Beech-Nut Naturals Stage 2 Baby Food, Peas Green Bean & Asparagus',
+      items: [
+        {
+          itemId: '0000000004022',
+          size: '4 oz',
+          price: { regular: 1.39 },
+          inventory: { stockLevel: 'HIGH' },
+          fulfillment: { inStore: true, curbside: true, delivery: false },
+        },
+      ],
+    });
+    const match = matchLine({
+      line: line('asparagus', null, null),
+      candidates: [babyFood, greenAsparagus],
+    });
+    expect(match.confidence).toBe('matched');
+    expect(match.productName).toBe('Green Asparagus');
+  });
+
+  // "crushed" is part of the product identity ("crushed tomatoes" is a canned
+  // good, not a prep instruction on fresh tomatoes) — the search term must
+  // keep it, so the canned candidates can win the covering preference.
+  it('keeps "crushed" in the search term so canned tomatoes beat fresh vine ones', () => {
+    expect(buildSearchTerm(line('crushed tomatoes', 14, 'oz'))).toBe('crushed tomatoes');
+    const canned = variant(milkProducts[0] as KrogerProduct, {
+      productId: '0000000004031',
+      upc: '0000000004031',
+      description: 'Kroger® Crushed Peeled Tomatoes',
+      items: [
+        {
+          itemId: '0000000004031',
+          size: '28 oz',
+          price: { regular: 1.29 },
+          inventory: { stockLevel: 'HIGH' },
+          fulfillment: { inStore: true, curbside: true, delivery: false },
+        },
+      ],
+    });
+    const vine = variant(milkProducts[0] as KrogerProduct, {
+      productId: '0000000004032',
+      upc: '0000000004032',
+      description: 'Fresh On the Vine Red Tomatoes by the Bunch',
+      items: [
+        {
+          itemId: '0000000004032',
+          size: '1 lb',
+          price: { regular: 2.49 },
+          inventory: { stockLevel: 'HIGH' },
+          fulfillment: { inStore: true, curbside: true, delivery: false },
+        },
+      ],
+    });
+    const match = matchLine({
+      line: line('crushed tomatoes', 14, 'oz'),
+      candidates: [vine, canned],
+    });
+    expect(match.confidence).toBe('matched');
+    expect(match.productName).toBe('Kroger® Crushed Peeled Tomatoes');
+    expect(match.lineCost).toBeCloseTo(1.29, 2);
+  });
+});
+
 describe('matchLine pack math on recorded products', () => {
   it('buys one 3 lb multi-pack for a 1.5 lb need and reports leftover in the pack unit', () => {
     const match = matchLine({

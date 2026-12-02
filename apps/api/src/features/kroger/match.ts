@@ -23,6 +23,8 @@ import type {
 // Prep/quality words that never change which SKU is bought. Form words —
 // ground, whole, boneless, canned, frozen, salted, diced — are deliberately
 // absent: they select a different product (spec §6.1).
+// "crushed" is product identity ("crushed tomatoes" is a canned good), not a
+// prep instruction — keeping it lets the search find the canned aisle.
 const PREP_WORDS: Record<string, true> = {
   fresh: true,
   chopped: true,
@@ -32,7 +34,6 @@ const PREP_WORDS: Record<string, true> = {
   minced: true,
   grated: true,
   shredded: true,
-  crushed: true,
   optional: true,
   to: true,
   taste: true,
@@ -147,6 +148,31 @@ function tokensOf(text: string): string[] {
     .filter((token) => token.length > 0);
 }
 
+/** Crude English stem: "limes"->"lime", "tomatoes"->"tomato". Applied to both
+ * sides of every token comparison so plural product names cover singular terms
+ * and vice versa ("lime" must cover "Fresh Small Limes"). Deterministic and
+ * symmetric, so the exact transform on each side cancels out. */
+function stem(token: string): string {
+  if (token.length > 3 && token.endsWith('ies')) return `${token.slice(0, -3)}y`;
+  if (token.length > 3 && token.endsWith('oes')) return token.slice(0, -2);
+  if (
+    token.length > 3 &&
+    (token.endsWith('ses') ||
+      token.endsWith('xes') ||
+      token.endsWith('zes') ||
+      token.endsWith('ches') ||
+      token.endsWith('shes'))
+  ) {
+    return token.slice(0, -2);
+  }
+  if (token.length > 2 && token.endsWith('s')) return token.slice(0, -1);
+  return token;
+}
+
+function stemTokens(tokens: string[]): string[] {
+  return tokens.map(stem);
+}
+
 // Floating point makes ceil(680.388 / 453.592) land on 3 unless the quotient
 // is snapped to a sane precision first.
 function round(value: number, places: number): number {
@@ -242,13 +268,35 @@ function contradicts(termTokens: string[], descriptionTokens: string[]): boolean
   );
 }
 
+// Categories that mark a derived/prepared product rather than the raw
+// ingredient the term names. A candidate whose description carries one of
+// these (and whose term does not ask for it) is not a match candidate:
+// "asparagus" must not price a baby food jar that mentions asparagus.
+const DERIVED_MARKERS: Record<string, true> = {
+  baby: true,
+  soda: true,
+  juice: true,
+  candle: true,
+  soap: true,
+  gummy: true,
+  gummies: true,
+  supplement: true,
+  supplements: true,
+  risotto: true,
+  cereal: true,
+  candy: true,
+  dog: true,
+  cat: true,
+};
+
 export function filterCandidates(input: {
   term: string;
   modality: Modality;
   candidates: KrogerProduct[];
 }): KrogerProduct[] {
   const termTokens = tokensOf(input.term);
-  return input.candidates.filter((candidate) => {
+  const termStems = new Set(stemTokens(termTokens));
+  const relevant = input.candidates.filter((candidate) => {
     if (candidate.items.every((item) => item.inventory.stockLevel === 'TEMPORARILY_OUT_OF_STOCK')) {
       return false;
     }
@@ -260,6 +308,15 @@ export function filterCandidates(input: {
     }
     return !contradicts(termTokens, tokensOf(candidate.description));
   });
+  // Derived-category gate with a fallback: only applied when something
+  // relevant survives, so an all-derived result set still offers choices.
+  const nonDerived = relevant.filter(
+    (candidate) =>
+      !tokensOf(candidate.description).some(
+        (token) => DERIVED_MARKERS[token] === true && !termStems.has(stem(token)),
+      ),
+  );
+  return nonDerived.length > 0 ? nonDerived : relevant;
 }
 
 function formSignature(description: string): string {
@@ -376,8 +433,10 @@ function choiceOf(option: Option): MatchChoice {
 }
 
 function uncoveredTokens(term: string, description: string): string[] {
-  const descriptionTokens = new Set(tokensOf(description));
-  return tokensOf(term).filter((token) => token !== 'dozen' && !descriptionTokens.has(token));
+  const descriptionStems = new Set(stemTokens(tokensOf(description)));
+  return stemTokens(tokensOf(term)).filter(
+    (token) => token !== stem('dozen') && !descriptionStems.has(token),
+  );
 }
 
 // Spec §10.1: 100 − 8 × marker hits, clamped. Null when the API said nothing.
@@ -448,9 +507,10 @@ export function matchLine(input: {
   // pas rester en concurrence avec le 2% qui ne couvre pas "whole".
   const termTokens = tokensOf(term).filter((token) => token !== 'dozen');
   if (termTokens.length > 0) {
+    const termStems = stemTokens(termTokens);
     const covering = survivors.filter((product) => {
-      const descriptionTokens = new Set(tokensOf(product.description));
-      return termTokens.every((token) => descriptionTokens.has(token));
+      const descriptionStems = new Set(stemTokens(tokensOf(product.description)));
+      return termStems.every((token) => descriptionStems.has(token));
     });
     if (covering.length > 0) survivors = covering;
   }
