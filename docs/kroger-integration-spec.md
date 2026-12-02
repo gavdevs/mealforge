@@ -264,6 +264,6 @@ Product quota is 10,000/day; one planning session uses ~3%. **That pool is per d
 
 ## 14. Open questions for stage 0
 
-- Does `cart/add` bind to the store set in the household's Smith's account, or the last store used on the website? If it binds by account, the cost model must use that same `locationId` or the quote and the charge diverge.
+- ~~Does `cart/add` bind to the store set in the household's Smith's account, or the last store used on the website?~~ **Resolved by probe, 2026-12-02:** the pushed item landed in the cart of the account's selected store — **North Ogden Marketplace (`70600279`)**, the same store the probe quoted prices for. Quote and charge can only diverge if the household changes stores in the Smith's app, so the cost model reads the same `locationId` from `kroger_settings` and the UI shows which store a push targets.
 - Does Kroger accept PKCE (`code_challenge`/`S256`) on the public authorize endpoint? Two community clients use it, the official tutorial omits it. Fall back to plain code + `state` if it rejects the parameter.
 - ~~Exact negative-quantity semantics (decrement vs. remove vs. reject).~~ **Resolved by probe, 2026-12-02:** rejected — `PUT /v1/cart/add` with `quantity: -1` returns HTTP 400 `CART-2012 "Quantity must be at least 1"`. There is **no API undo**. The push ledger + explicit confirmation are the only safeguards; manual removal in the Smith's site/app is the recovery path, and the UI must say so.
