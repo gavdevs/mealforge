@@ -74,16 +74,16 @@ describe('OAuth state', () => {
     expect(states.consume('never-issued')).toBe(false);
   });
 
-  it('expires a state after ten minutes', async () => {
+  it('expires a state after thirty minutes', async () => {
     const { createOAuthStateStore } = await oauthApi();
     let nowMs = NOW;
     const states = createOAuthStateStore({ now: () => nowMs });
     const state = states.issue();
-    nowMs += 10 * 60 * 1000 - 1;
+    nowMs += 30 * 60 * 1000 - 1;
     expect(states.consume(state)).toBe(true);
 
     const late = states.issue();
-    nowMs += 10 * 60 * 1000 + 1;
+    nowMs += 30 * 60 * 1000 + 1;
     expect(states.consume(late)).toBe(false);
   });
 });
@@ -106,10 +106,10 @@ describe('authorizeUrl', () => {
 });
 
 describe('linkStart', () => {
-  it('returns the authorize url and a ten-minute expiry', async () => {
+  it('returns the authorize url and a thirty-minute expiry', async () => {
     const caller = callerWith(testDb(), krogerEnv());
     const started = await caller.linkStart();
-    expect(started.expiresInSeconds).toBe(600);
+    expect(started.expiresInSeconds).toBe(1800);
     const url = new URL(started.authorizeUrl);
     expect(url.searchParams.get('state')?.length).toBeGreaterThanOrEqual(32);
     expect(url.searchParams.get('scope')).toContain('cart.basic:write');

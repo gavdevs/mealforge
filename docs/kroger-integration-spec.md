@@ -190,7 +190,7 @@ leftover       = packs × pack_amount − need      // reported per line, not su
 | `kroger_status` | — | `{linked, store, modality, expiresAt}` — never tokens |
 | `search_stores` | `{zipCode}` | matching Smith's locations `{locationId, name, address}` |
 | `set_store` | `{locationId}` | saved settings |
-| `link_kroger_account` | — | `{authorizeUrl, expiresInSeconds}` — single-use state, 10 min TTL |
+| `link_kroger_account` | — | `{authorizeUrl, expiresInSeconds}` — single-use state, 30 min TTL (raised from the spec's original 10 min, 2026-12-02: the single-use state kept expiring between issuing the link and the household clicking it; security is unchanged — the state is unguessable and single-use) |
 | `price_meal_plan` | `{planId?}` (default active) | per-line matches, subtotals, leftovers, unresolved lines |
 | `push_grocery_cart` | `{planId?, confirm: true, modality?}` | `{pushed[], skipped[], failed[]}`; without `confirm` it returns the preview and writes nothing |
 | `frequent_items` | `{limit?}` | top N grocery names across **completed** plans, with counts |

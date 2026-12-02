@@ -108,12 +108,11 @@ function unlinked(
   return new TRPCError({ code: 'UNAUTHORIZED', message });
 }
 
-function tokenRequestError(status: number, reLink: boolean, dead: boolean): TRPCError {
+function tokenRequestError(status: number, reLink: boolean, dead: boolean, detail?: string): TRPCError {
   if (dead) {
     return new TRPCError({
       code: 'UNAUTHORIZED',
-      message:
-        'Kroger rejected the stored authorization: run link_kroger_account again to link the account',
+      message: `Kroger refused the grant (${detail ?? `HTTP ${status}`}): run link_kroger_account in MealForge to link the account again`,
     });
   }
   if (reLink) {
@@ -174,9 +173,21 @@ export async function postUserToken(options: {
     const dead =
       options.reLinkOnFail &&
       (response.status === 400 || response.status === 401 || response.status === 403);
+    // Kroger's own error code/description are not secret and are the only way
+    // to tell invalid_grant (dead link) from invalid_client (setup error).
+    const detail = await response
+      .json()
+      .then((body: unknown) => {
+        const err = (body as { error?: unknown; error_description?: unknown }) ?? {};
+        const parts = [err.error, err.error_description].filter(
+          (part): part is string => typeof part === 'string' && part.length > 0,
+        );
+        return parts.length > 0 ? parts.join(': ') : undefined;
+      })
+      .catch(() => undefined);
     return {
       status: dead ? 'dead' : 'retry',
-      error: tokenRequestError(response.status, options.reLinkOnFail, dead),
+      error: tokenRequestError(response.status, options.reLinkOnFail, dead, detail),
     };
   }
 
