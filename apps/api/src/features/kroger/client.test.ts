@@ -39,6 +39,7 @@ describe('parseProduct (recorded payloads)', () => {
   it('reads the recorded milk product: itemId identity, camelCase fulfillment, panel array', () => {
     const raw = (productsPayload('products-milk.json') as { data: unknown[] }).data[0];
     const product = parseProduct(raw);
+    if (product === null) throw new Error('recorded milk product should parse');
 
     expect(product.description).toBe("Smith's™ 2% Reduced Fat Milk Gallon");
     expect(product.items).toHaveLength(1);
@@ -53,16 +54,17 @@ describe('parseProduct (recorded payloads)', () => {
   it('keeps promo only where the recording has one (olive oil is on sale)', () => {
     const raw = (productsPayload('products-olive-oil.json') as { data: unknown[] }).data[0];
     const onSale = parseProduct(raw);
+    if (onSale === null) throw new Error('recorded olive oil product should parse');
     expect(onSale.items[0]?.price).toEqual({ regular: 6.79, promo: 6 });
   });
 
   it('tolerates a null nutritionInformation and an empty panel array', () => {
     const withoutPanel = cilantroProducts.find((p) => p.productId === '0087520800184');
+    if (withoutPanel === undefined) throw new Error('cilantro fixture missing product');
     expect(withoutPanel?.nutritionInformation).toBeNull();
-    expect(
-      parseProduct({ ...rawProductOf(withoutPanel), nutritionInformation: [] })
-        .nutritionInformation,
-    ).toEqual([]);
+    const reparsed = parseProduct({ ...rawProductOf(withoutPanel), nutritionInformation: [] });
+    if (reparsed === null) throw new Error('cilantro product should parse');
+    expect(reparsed.nutritionInformation).toEqual([]);
   });
 });
 
@@ -211,5 +213,45 @@ describe('createKrogerClient', () => {
     expect(store).not.toBeNull();
     expect(store?.locationId).toBe(SMITHS_LOCATION_ID);
     expect(store?.name.length ?? 0).toBeGreaterThan(0);
+  });
+
+  it('drops products whose items carry no price (live: Large Ripe Avocado)', async () => {
+    const config: KrogerConfig = {
+      baseUrl: 'https://api.kroger.test/v1',
+      clientId: 'test-id',
+      clientSecret: 'test-secret',
+      redirectUri: 'https://meals.example.test/kroger/callback',
+    };
+    const fake = fakeKrogerFetch({
+      productsRawByTerm: {
+        avocado: {
+          data: [
+            {
+              productId: '0000000000001',
+              description: 'Large Ripe Avocado',
+              items: [{ itemId: '0000000000001', size: 'large' }],
+            },
+            {
+              productId: '0000000000002',
+              description: 'Small Ripe Avocado',
+              items: [
+                {
+                  itemId: '0000000000002',
+                  size: 'each',
+                  price: { regular: 1.29 },
+                  inventory: { stockLevel: 'HIGH' },
+                  fulfillment: { inStore: true },
+                },
+              ],
+            },
+          ],
+        },
+      },
+    });
+    const client = createKrogerClient({ config, fetch: fake.fetch, now: () => NOW });
+
+    const products = await client.searchProducts('70600279', 'avocado');
+
+    expect(products.map((p) => p.description)).toEqual(['Small Ripe Avocado']);
   });
 });

@@ -37,7 +37,9 @@ const nutritionPanelSchema = z.object({
 const itemSchema = z.object({
   itemId: z.string().min(1),
   size: z.string().default(''),
-  price: z.object({ regular: z.number().nonnegative(), promo: z.number().optional() }),
+  // live data: random-weight/counter items can carry no price object at all
+  // (Large Ripe Avocado, Melissa's Ginger & Turmeric, 2026-12-02)
+  price: z.object({ regular: z.number().nonnegative(), promo: z.number().optional() }).nullish(),
   inventory: z.object({ stockLevel: stockLevelSchema }).nullish(),
   fulfillment: z
     .object({
@@ -111,7 +113,12 @@ function toPanel(panel: z.infer<typeof nutritionPanelSchema>): KrogerNutritionPa
   return result;
 }
 
-function toItem(item: z.infer<typeof itemSchema>): KrogerProductItem {
+type ParsedItem = z.infer<typeof itemSchema>;
+type PricedItem = ParsedItem & { price: NonNullable<ParsedItem['price']> };
+
+/** Convert one schema-parsed item. Callers must pre-filter price-less items
+ * (toProduct does) — `price` is nullish on the raw schema type. */
+function toItem(item: PricedItem): KrogerProductItem {
   const price: KrogerProductItem['price'] = { regular: item.price.regular };
   if (item.price.promo !== undefined) price.promo = item.price.promo;
   return {
@@ -128,12 +135,16 @@ function toItem(item: z.infer<typeof itemSchema>): KrogerProductItem {
   };
 }
 
-function toProduct(product: z.infer<typeof productSchema>): KrogerProduct {
+function toProduct(product: z.infer<typeof productSchema>): KrogerProduct | null {
+  // items without a price cannot be purchased, so they are not match
+  // candidates; a product whose every item is price-less is dropped
+  const items = product.items.filter((item): item is PricedItem => item.price != null).map(toItem);
+  if (items.length === 0) return null;
   const result: KrogerProduct = {
     productId: product.productId,
     upc: product.upc ?? product.productId,
     description: product.description,
-    items: product.items.map(toItem),
+    items,
     nutritionInformation:
       product.nutritionInformation == null ? null : product.nutritionInformation.map(toPanel),
   };
@@ -141,8 +152,9 @@ function toProduct(product: z.infer<typeof productSchema>): KrogerProduct {
   return result;
 }
 
-/** Validate one recorded/live product payload. Exported for the fixture loaders. */
-export function parseProduct(raw: unknown): KrogerProduct {
+/** Validate one recorded/live product payload. Exported for the fixture loaders.
+ * Returns null for products whose every item is price-less (not purchasable). */
+export function parseProduct(raw: unknown): KrogerProduct | null {
   const parsed = productSchema.safeParse(raw);
   if (!parsed.success) throw malformed('product', parsed.error.issues[0]?.message ?? 'no detail');
   return toProduct(parsed.data);
@@ -340,7 +352,9 @@ export function createKrogerClient(options: {
       if (!parsed.success) {
         throw malformed('product', parsed.error.issues[0]?.message ?? 'no detail');
       }
-      return parsed.data.data.map(toProduct);
+      return parsed.data.data
+        .map(toProduct)
+        .filter((product): product is KrogerProduct => product !== null);
     },
 
     async searchLocations(zipCode: string): Promise<KrogerLocation[]> {

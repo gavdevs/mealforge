@@ -28,7 +28,9 @@ export function productsPayload(name: string): unknown {
 }
 
 export function productsFrom(name: string): KrogerProduct[] {
-  return loadRecorded(name).data.map((product) => parseProduct(product));
+  return loadRecorded(name)
+    .data.map((product) => parseProduct(product))
+    .filter((product): product is KrogerProduct => product !== null);
 }
 
 export function responseOf(data: KrogerProduct[]): { data: KrogerProduct[] } {
