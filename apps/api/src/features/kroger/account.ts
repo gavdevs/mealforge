@@ -108,7 +108,12 @@ function unlinked(
   return new TRPCError({ code: 'UNAUTHORIZED', message });
 }
 
-function tokenRequestError(status: number, reLink: boolean, dead: boolean, detail?: string): TRPCError {
+function tokenRequestError(
+  status: number,
+  reLink: boolean,
+  dead: boolean,
+  detail?: string,
+): TRPCError {
   if (dead) {
     return new TRPCError({
       code: 'UNAUTHORIZED',
