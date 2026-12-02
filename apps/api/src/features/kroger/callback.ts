@@ -24,13 +24,19 @@ export function registerKrogerCallback(app: Hono, db: Db, deps: KrogerDeps): voi
     const code = c.req.query('code');
     const state = c.req.query('state');
     const rejected = (message: string): Response => c.html(page(escapeHtml(message)), 400);
+    // Diagnostics only: never log the code or the full state (prefix is enough
+    // to correlate a hit with a issued link, not to replay it).
+    const statePrefix = state === undefined ? 'absent' : state.slice(0, 6);
 
     if (code === undefined || code.length === 0 || state === undefined) {
+      console.log(`[kroger-callback] incomplete: code=${code === undefined ? 'absent' : 'present'} state=${statePrefix}`);
       return rejected(
         'This link is incomplete: run link_kroger_account in MealForge to start again.',
       );
     }
-    if (!oauthStates.consume(state)) {
+    const consumed = oauthStates.consume(state);
+    console.log(`[kroger-callback] state=${statePrefix} consumed=${consumed}`);
+    if (!consumed) {
       return rejected(
         'This link expired or was already used: run link_kroger_account in MealForge to start again.',
       );
@@ -40,9 +46,11 @@ export function registerKrogerCallback(app: Hono, db: Db, deps: KrogerDeps): voi
       await service.completeLink(db, code);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
+      console.log(`[kroger-callback] exchange failed: ${message}`);
       return rejected(`${message} — run link_kroger_account in MealForge to start again.`);
     }
 
+    console.log('[kroger-callback] linked');
     return c.html(page('Kroger account linked — return to MealForge.'));
   });
 }
