@@ -11,7 +11,8 @@ export interface KrogerNutritionPanel {
   ingredientStatement?: string;
   servingsPerPackage?: number;
   servingSize?: {
-    quantity: number;
+    /** live data can carry servingSize without a quantity (avocado, 2026-12-02) */
+    quantity?: number;
     unitOfMeasure?: { abbreviation?: string; name?: string };
   };
 }
