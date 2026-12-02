@@ -5,6 +5,11 @@ export interface AggregatedItem {
   name: string;
   normalizedKey: string;
   quantityText: string;
+  // canonical total the cost model prices against: ml, g, or a raw count;
+  // null when the line is "to taste" and has no numeric quantity
+  quantity: number | null;
+  // 'ml' | 'g' | the count unit | null for a bare count or a to-taste line
+  unit: string | null;
   section: StoreSection;
   sortOrder: number;
 }
@@ -15,7 +20,7 @@ const ML_PER_TBSP = 14.7868;
 const ML_PER_CUP = 236.588;
 const G_PER_OZ = 28.3495;
 
-const VOLUME_ML: Record<string, number> = {
+export const VOLUME_ML: Record<string, number> = {
   tsp: 4.92892,
   teaspoon: 4.92892,
   tbsp: 14.7868,
@@ -25,6 +30,9 @@ const VOLUME_ML: Record<string, number> = {
   pint: 473.176,
   quart: 946.353,
   gallon: 3785.41,
+  gal: 3785.41,
+  qt: 946.353,
+  pt: 473.176,
   ml: 1,
   milliliter: 1,
   millilitre: 1,
@@ -33,7 +41,7 @@ const VOLUME_ML: Record<string, number> = {
   litre: 1000,
 };
 
-const WEIGHT_G: Record<string, number> = {
+export const WEIGHT_G: Record<string, number> = {
   g: 1,
   gram: 1,
   kg: 1000,
@@ -182,6 +190,7 @@ export function aggregateIngredients(ingredients: IngredientInput[]): Aggregated
       name: bucket.name,
       normalizedKey: key,
       quantityText: bucket.hasQuantity ? formatQuantity(bucket) : '',
+      ...canonicalQuantity(bucket),
       section: bucket.section,
       sortOrder: 0,
     }))
@@ -192,6 +201,21 @@ export function aggregateIngredients(ingredients: IngredientInput[]): Aggregated
     });
 
   return items.map((item, i) => ({ ...item, sortOrder: i }));
+}
+
+function canonicalQuantity(bucket: Bucket): { quantity: number | null; unit: string | null } {
+  if (!bucket.hasQuantity) return { quantity: null, unit: null };
+  switch (bucket.family.kind) {
+    case 'volume':
+      return { quantity: bucket.total, unit: 'ml' };
+    case 'weight':
+      return { quantity: bucket.total, unit: 'g' };
+    case 'count':
+      return {
+        quantity: bucket.total,
+        unit: bucket.family.unit === '' ? null : bucket.family.unit,
+      };
+  }
 }
 
 function formatQuantity(bucket: Bucket): string {

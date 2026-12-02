@@ -192,7 +192,25 @@ describe('pushMealPlan', () => {
     const oil = items.find((i) => i.name === 'olive oil');
     setChecked(db, oil?.id as number, true);
 
-    // swap the meal for one that still uses olive oil but a different protein
+    // unchanged re-push: same meals, same ingredients
+    const before = itemsForPlan(db, first.planId).find((i) => i.name === 'olive oil');
+    pushMealPlan(db, plan([dinner('Roast Chicken')], { planId: first.planId }));
+
+    const after = itemsForPlan(db, first.planId);
+    const oilAfter = after.find((i) => i.name === 'olive oil');
+    expect(oilAfter?.id).toBe(before?.id);
+    expect(oilAfter?.checked).toBe(true);
+    expect(oilAfter?.quantityText).toBe('2 tbsp');
+    expect(oilAfter?.quantity).toBeCloseTo(29.5736, 4);
+    expect(oilAfter?.unit).toBe('ml');
+  });
+
+  it('re-push preserves checked state when the revision keeps an ingredient', () => {
+    const first = pushMealPlan(db, plan([dinner('Roast Chicken')]));
+    const items = itemsForPlan(db, first.planId);
+    const oil = items.find((i) => i.name === 'olive oil');
+    setChecked(db, oil?.id as number, true);
+
     pushMealPlan(
       db,
       plan(
@@ -217,8 +235,47 @@ describe('pushMealPlan', () => {
     const chickenAfter = after.find((i) => i.name === 'chicken breast');
     expect(oilAfter?.checked).toBe(true);
     expect(oilAfter?.quantityText).toBe('1 tbsp');
-    expect(salmonAfter?.checked).toBe(false);
+    expect(oilAfter?.quantity).toBeCloseTo(14.7868, 4);
+    expect(oilAfter?.unit).toBe('ml');
+    expect(salmonAfter?.quantity).toBeCloseTo(453.592, 3);
+    expect(salmonAfter?.unit).toBe('g');
     expect(chickenAfter).toBeUndefined();
+  });
+
+  it('persists the canonical quantity and unit the aggregate computes', () => {
+    const pushed = pushMealPlan(
+      db,
+      plan([
+        {
+          mealType: 'dinner',
+          recipe: recipe('Mixed', {
+            ingredients: [
+              { name: 'cilantro', quantity: null, unit: null, section: 'produce' },
+              { name: 'flour', quantity: 1, unit: 'cup', section: 'pantry' },
+              { name: 'ground beef', quantity: 1.5, unit: 'lb', section: 'meat-seafood' },
+              { name: 'garlic', quantity: 2, unit: 'clove', section: 'produce' },
+              { name: 'salt', quantity: null, unit: null, section: 'spices' },
+              { name: 'eggs', quantity: 3, unit: null, section: 'dairy-eggs' },
+            ],
+          }),
+        },
+      ]),
+    );
+
+    const byName = new Map(itemsForPlan(db, pushed.planId).map((i) => [i.name, i]));
+    expect(byName.get('cilantro')?.quantity).toBeNull();
+    expect(byName.get('cilantro')?.unit).toBeNull();
+    expect(byName.get('cilantro')?.quantityText).toBe('');
+    expect(byName.get('flour')?.quantity).toBeCloseTo(236.588, 3);
+    expect(byName.get('flour')?.unit).toBe('ml');
+    expect(byName.get('ground beef')?.quantity).toBeCloseTo(680.388, 3);
+    expect(byName.get('ground beef')?.unit).toBe('g');
+    expect(byName.get('garlic')?.quantity).toBe(2);
+    expect(byName.get('garlic')?.unit).toBe('clove');
+    expect(byName.get('eggs')?.quantity).toBe(3);
+    expect(byName.get('eggs')?.unit).toBeNull();
+    expect(byName.get('salt')?.quantity).toBeNull();
+    expect(byName.get('salt')?.unit).toBeNull();
   });
 
   it('re-push never touches manual grocery items', () => {

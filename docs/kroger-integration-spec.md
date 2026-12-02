@@ -144,10 +144,12 @@ No other existing table changes.
 
 Deterministic, pure, and testable without network — the Kroger client is injected.
 
-1. **Term building.** Strip prep/quality words from the grocery line (`fresh`, `chopped`, `large`, `boneless`, parentheticals, leading counts). Keep form words that change the product (`ground`, `whole`, `boneless`, `unsalted`, `canned`, `frozen`). Append a size hint only for countable lines (`"eggs dozen"`).
+1. **Term building.** Strip prep/quality words from the grocery line (`fresh`, `chopped`, `large`, parentheticals, leading counts). Keep form words that change the product (`ground`, `whole`, **`boneless`**, `unsalted`, `canned`, `frozen`) — boneless/bone-in and skin-on/skinless are different SKUs, so `boneless` is never stripped. Append a size hint only for countable lines (`"eggs dozen"`).
 2. **Candidates.** `GET /v1/products?filter.term=<term>&filter.locationId=<id>&filter.limit=10`.
 3. **Filter.** Drop candidates where `fulfillment.curbside !== true` (pickup configured), `inventory.stockLevel === 'TEMPORARILY_OUT_OF_STOCK'`, or the description contradicts a form token (canned vs. fresh, diced vs. whole, salted vs. unsalted, flavored vs. plain).
 4. **Pack math.** Parse `items[].size` (`"1 gal"`, `"12 ct"`, `"2.5 lb"`, `"each"`) with the unit tables already in `grocery/aggregate.ts`, extended with `ct`, `count`, `each`, `pk`, `bag`, `can`, `bunch`. `packs = ceil(need / pack_amount)`; `line_cost = packs × effective_price` where `effective_price = promo > 0 && promo < regular ? promo : regular`. Prefer the item whose `regularPerUnitEstimate` is lowest when several sizes of the same product exist.
+
+**Recorded reality (probe 2026-12-02, `__fixtures__/recorded/README.md`) — overrides the paragraph above where they disagree:** the API does **not** return `regularPerUnitEstimate`; unit price is computed from the parsed size. `promo` is present only on sale items (absent otherwise). Item identity is `items[].itemId` (= UPC). `fulfillment` is camelCase (`inStore`). `size` strings include count/weight combos (`"8 ct / 30.4 ounce"`), ASCII fractions (`"1/2 gal"`), and `ounce` spelled out — the parser must cover all recorded formats.
 5. **Confidence.**
    - `matched` — a candidate covers every significant name token and its size parsed.
    - `needs-pick` — size unparsed, or two candidates within 15% cost with different forms, or name-token coverage below threshold. Store the top 3 as `choices_json`.
@@ -162,6 +164,18 @@ extras_subtotal = Σ line_cost over grocery lines where is_manual = 1
 total          = plan_subtotal + extras_subtotal
 leftover       = packs × pack_amount − need      // reported per line, not subtracted
 ```
+
+`leftover` is expressed in the **pack's own unit** (the unit parsed out of `size`), not in the line's canonical unit: mixing a display-string pack amount with a canonical need is how unit bugs get shipped. When the pack size did not parse, there is no leftover to report.
+
+**Module seams pinned by the K1 tests** (`docs/briefs/kroger-stage-1-tests.md`, commit `20f60b5`) — treat these as the implementation contract unless a test is deliberately corrected:
+
+| Module | Exports |
+| --- | --- |
+| `features/kroger/match.ts` | `buildSearchTerm`, `parsePackSize`, `filterCandidates`, `matchLine` |
+| `features/kroger/cost.ts` | `pricePlan` |
+| `features/kroger/cache.ts` | `createProductCache` (clock + fetcher injected) |
+| `features/kroger/config.ts` | `readKrogerConfig`, `requireStoreSettings` |
+| `features/kroger/token.ts` | `createTokenManager` (clock, store and token POST injected) |
 
 - **Extras** = the items the household adds by hand on the grocery page (`isManual = true` today): cereal, milk for the kid, foil, whatever rides along. They are real cost, so they appear in the total and get pushed to the cart, but they are excluded from the meal-plan subtotal — otherwise a $150 plan looks like $200 and the comparison is meaningless. That is the whole point of D4.
 - Pantry staples are **out of v1 scope**. When added, they subtract from `plan_subtotal` and are excluded from the push.
@@ -203,12 +217,14 @@ Kroger's acceptable use permits *"temporarily storing or caching data for displa
 - No price history table. No cross-retailer comparison anywhere in the code or UI.
 - Store persistence is `locationId + chain + name` only — no customer address, no geolocation.
 
-## 10. Ingredient data (D5)
+## 10. Ingredient data (D5) — **resolved by the probe, 2026-12-02**
 
-1. Stage 1: if `nutritionInformation.ingredientStatement` is present in the public product response, store it on the match and derive `clean_score`:
-   `100 − 8 × (additive/marker hits)` clamped 0–100, markers = `artificial, preservative, color, flavor, syrup, hydrogenated, maltodextrin, carrageenan, phosphate, msg, sucralose, aspartame`. Surface as a small chip with the summary truncated; no health claims, no ranking by name alone.
-2. If the field is absent, `clean_score` is null and nothing is faked. A later stage may web-search **only branded packaged products** for an ingredient statement — never produce, meat counter items, or single-ingredient goods, where the answer is already known and a search adds nothing but cost.
-3. Price is the primary ranking key. Ingredient score is a tiebreaker inside the 15% band from §6.
+The public tier **does** return ingredient statements: `nutritionInformation` is an **array** of panels, each with `ingredientStatement`, `nutrients[]`, `servingSize`, `servingsPerPackage`. 14 of 20 probe products carried a non-empty statement; the gaps were branded/exclusive items and one dairy brand. Consequences:
+
+1. The field **is an array** — take the first panel, tolerate an empty array, and never assume the docs' object shape.
+2. `clean_score = 100 − 8 × marker hits` on the first panel's statement, clamped 0–100; **null when the array is missing or the statement is empty** (produce items often have none — the statement for loose cilantro says only "Cilantro").
+3. Store-brand coverage is real but not universal; the Open Food Facts / web-search fallback (D5) is now only needed for the ~30% without a statement — a later stage, not a launch blocker.
+4. Price remains the primary ranking key; ingredient score breaks ties inside the 15% band.
 
 ## 11. Stage plan and gates
 
@@ -248,6 +264,6 @@ Product quota is 10,000/day; one planning session uses ~3%. **That pool is per d
 
 ## 14. Open questions for stage 0
 
-- Does `cart/add` bind to the store set in the household's Smith's account, or the last store used on the website? If it binds by account, the cost model must use that same `locationId` or the quote and the charge diverge.
+- ~~Does `cart/add` bind to the store set in the household's Smith's account, or the last store used on the website?~~ **Resolved by probe, 2026-12-02:** the pushed item landed in the cart of the account's selected store — **North Ogden Marketplace (`70600279`)**, the same store the probe quoted prices for. Quote and charge can only diverge if the household changes stores in the Smith's app, so the cost model reads the same `locationId` from `kroger_settings` and the UI shows which store a push targets.
 - Does Kroger accept PKCE (`code_challenge`/`S256`) on the public authorize endpoint? Two community clients use it, the official tutorial omits it. Fall back to plain code + `state` if it rejects the parameter.
-- Exact negative-quantity semantics (decrement vs. remove vs. reject).
+- ~~Exact negative-quantity semantics (decrement vs. remove vs. reject).~~ **Resolved by probe, 2026-12-02:** rejected — `PUT /v1/cart/add` with `quantity: -1` returns HTTP 400 `CART-2012 "Quantity must be at least 1"`. There is **no API undo**. The push ledger + explicit confirmation are the only safeguards; manual removal in the Smith's site/app is the recovery path, and the UI must say so.

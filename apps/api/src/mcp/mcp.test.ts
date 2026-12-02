@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import { buildApp } from '../app';
 import { createDb, type Db, migrateDb } from '../db/client';
+import { krogerEnv, seedLinkedAccount } from '../features/kroger/__fixtures__/account';
+import { fakeKrogerFetch } from '../features/kroger/__fixtures__/fakeFetch';
 
 const MCP_HEADERS = {
   'content-type': 'application/json',
@@ -114,20 +116,33 @@ describe('MCP endpoint', () => {
     });
   });
 
-  it('lists the ten mealforge tools', async () => {
-    const result = (await rpc(app, 'tools/list')) as { tools: Array<{ name: string }> };
+  it('lists the eighteen mealforge tools including the kroger read + push tools', async () => {
+    const result = (await rpc(app, 'tools/list')) as {
+      tools: Array<{ name: string; description: string }>;
+    };
     expect(result.tools.map((t) => t.name).sort()).toEqual([
       'activate_meal_plan',
       'complete_meal_plan',
       'create_recipe',
+      'frequent_items',
       'get_active_meal_plan',
       'get_meal_plan',
       'get_recipe',
+      'kroger_status',
+      'link_kroger_account',
       'list_favorites',
       'list_meal_plans',
+      'price_meal_plan',
+      'push_grocery_cart',
       'push_meal_plan',
       'search_recipes',
+      'search_stores',
+      'set_store',
+      'unlink_kroger_account',
     ]);
+    const push = result.tools.find((t) => t.name === 'push_grocery_cart');
+    expect(push?.description).toMatch(/confirm/i);
+    expect(push?.description).toMatch(/manually/i);
   });
 
   it('push_meal_plan stores the plan and returns a summary with the app url', async () => {
@@ -396,5 +411,289 @@ describe('MCP endpoint', () => {
     const result = await callTool(app, 'complete_meal_plan', {});
     expect(result.isError).toBe(true);
     expect(result.content[0]?.text).toContain('No active meal plan');
+  });
+});
+
+describe('Kroger MCP tools', () => {
+  let db: Db;
+  let app: Hono;
+
+  beforeEach(async () => {
+    db = createDb(':memory:');
+    migrateDb(db, new URL('../db/migrations', import.meta.url).pathname);
+    app = buildApp(
+      db,
+      {
+        KROGER_CLIENT_ID: 'synthetic-id',
+        KROGER_CLIENT_SECRET: 'synthetic-secret',
+        KROGER_LOCATION_ID: '70600279',
+        KROGER_API_BASE: 'https://api.kroger.test/v1',
+      },
+      fakeKrogerFetch({
+        products: {
+          cilantro: 'products-cilantro.json',
+          'ground beef': 'products-ground-beef.json',
+          'whole milk': 'products-milk.json',
+          'olive oil': 'products-olive-oil.json',
+        },
+      }).fetch,
+    );
+    await rpc(app, 'initialize', {
+      protocolVersion: '2025-06-18',
+      capabilities: {},
+      clientInfo: { name: 'vitest', version: '0.0.0' },
+    });
+  });
+
+  it('exposes the kroger read, store and linking tools', async () => {
+    const result = (await rpc(app, 'tools/list')) as {
+      tools: Array<{ name: string; description: string }>;
+    };
+    expect(result.tools.map((t) => t.name).sort()).toEqual([
+      'activate_meal_plan',
+      'complete_meal_plan',
+      'create_recipe',
+      'frequent_items',
+      'get_active_meal_plan',
+      'get_meal_plan',
+      'get_recipe',
+      'kroger_status',
+      'link_kroger_account',
+      'list_favorites',
+      'list_meal_plans',
+      'price_meal_plan',
+      'push_grocery_cart',
+      'push_meal_plan',
+      'search_recipes',
+      'search_stores',
+      'set_store',
+      'unlink_kroger_account',
+    ]);
+    const priceDesc = result.tools.find((t) => t.name === 'price_meal_plan')?.description ?? '';
+    expect(priceDesc).toMatch(/estimate/i);
+    expect(priceDesc).toMatch(/not.*total|total.*not/i);
+    expect(priceDesc).toMatch(/push_grocery_cart/);
+    const frequentDesc = result.tools.find((t) => t.name === 'frequent_items')?.description ?? '';
+    expect(frequentDesc).toMatch(/read-only|completed plans/i);
+  });
+
+  it('search_stores returns the recorded Smith locations', async () => {
+    const stores = payloadOf<Array<{ locationId: string; name: string }>>(
+      await callTool(app, 'search_stores', { zipCode: '84414' }),
+    );
+    expect(stores.map((store) => store.locationId)).toContain('70600279');
+    expect(stores[0]?.name).toContain("Smith's");
+  });
+
+  it('set_store saves the store and kroger_status reports it unlinked', async () => {
+    const saved = payloadOf<{ locationId: string; storeName: string }>(
+      await callTool(app, 'set_store', { locationId: '70600131' }),
+    );
+    expect(saved.locationId).toBe('70600131');
+
+    const status = payloadOf<{ linked: boolean; store: { locationId: string } | null }>(
+      await callTool(app, 'kroger_status', {}),
+    );
+    expect(status.linked).toBe(false);
+    expect(status.store?.locationId).toBe('70600131');
+  });
+
+  it('push_grocery_cart without confirm returns the preview and writes nothing', async () => {
+    const fake = fakeKrogerFetch({ products: { cilantro: 'products-cilantro.json' } });
+    const previewApp = buildApp(db, krogerEnv(), fake.fetch);
+    seedLinkedAccount(db, krogerEnv(), Date.now());
+    await callTool(app, 'push_meal_plan', {
+      meals: [
+        {
+          mealType: 'dinner',
+          recipe: {
+            title: 'Salsa',
+            stepsMarkdown: '1. Chop.',
+            ingredients: [{ name: 'cilantro', quantity: null, unit: null, section: 'produce' }],
+          },
+        },
+      ],
+    });
+
+    const preview = payloadOf<{ confirmRequired: boolean; pushed: unknown[]; store: unknown }>(
+      await callTool(previewApp, 'push_grocery_cart', {}),
+    );
+    expect(preview.confirmRequired).toBe(true);
+    expect(preview.pushed).toEqual([]);
+    expect(fake.cartRequests()).toHaveLength(0);
+  });
+
+  it('push_grocery_cart with confirm writes one cart call and reports the store', async () => {
+    const fake = fakeKrogerFetch({ products: { cilantro: 'products-cilantro.json' } });
+    const pushApp = buildApp(db, krogerEnv(), fake.fetch);
+    seedLinkedAccount(db, krogerEnv(), Date.now());
+    await callTool(app, 'push_meal_plan', {
+      meals: [
+        {
+          mealType: 'dinner',
+          recipe: {
+            title: 'Salsa',
+            stepsMarkdown: '1. Chop.',
+            ingredients: [{ name: 'cilantro', quantity: null, unit: null, section: 'produce' }],
+          },
+        },
+      ],
+    });
+
+    const pushed = payloadOf<{
+      pushed: Array<{ upc: string }>;
+      skipped: unknown[];
+      failed: unknown[];
+      store: { locationId: string };
+    }>(await callTool(pushApp, 'push_grocery_cart', { confirm: true, modality: 'PICKUP' }));
+
+    expect(fake.cartRequests()).toHaveLength(1);
+    expect(pushed.pushed.map((line) => line.upc)).toEqual(['0000000004889']);
+    expect(pushed.store.locationId).toBe('70600279');
+  });
+
+  it('unlink_kroger_account reports the account is gone', async () => {
+    const result = payloadOf<{ linked: boolean }>(await callTool(app, 'unlink_kroger_account', {}));
+    expect(result.linked).toBe(false);
+  });
+
+  it('link_kroger_account explains that KROGER_TOKEN_KEY is required', async () => {
+    const result = await callTool(app, 'link_kroger_account', {});
+    expect(result.isError).toBe(true);
+    expect(result.content[0]?.text).toContain('KROGER_TOKEN_KEY');
+  });
+
+  it('price_meal_plan prices the active plan from the recorded responses', async () => {
+    const pushed = payloadOf<PlanPayload>(
+      await callTool(app, 'push_meal_plan', {
+        meals: [
+          {
+            mealType: 'dinner',
+            recipe: {
+              title: 'Supper',
+              stepsMarkdown: '1. Cook.',
+              ingredients: [
+                { name: 'ground beef', quantity: 1.5, unit: 'lb', section: 'meat-seafood' },
+                { name: 'whole milk', quantity: 1, unit: 'gal', section: 'dairy-eggs' },
+                { name: 'olive oil', quantity: 2, unit: 'tbsp', section: 'pantry' },
+                { name: 'cilantro', quantity: null, unit: null, section: 'produce' },
+              ],
+            },
+          },
+        ],
+      }),
+    );
+
+    const result = await callTool(app, 'price_meal_plan', {});
+    expect(result.isError).toBeFalsy();
+    const payload = payloadOf<{
+      planId: number;
+      displayName: string;
+      store: { locationId: string };
+      estimate: boolean;
+      planSubtotal: number;
+      extrasSubtotal: number;
+      total: number;
+      lines: Array<{
+        name: string;
+        confidence: string;
+        lineCost: number | null;
+        upc: string | null;
+      }>;
+      unresolved: string[];
+    }>(result);
+
+    expect(payload.planId).toBe(pushed.planId);
+    expect(payload.displayName).toBe('Meal Plan 1');
+    expect(payload.estimate).toBe(true);
+    expect(payload.store.locationId).toBe('70600279');
+    const byName = new Map(payload.lines.map((l) => [l.name, l]));
+    expect(byName.get('ground beef')?.confidence).toBe('matched');
+    expect(byName.get('ground beef')?.lineCost).toBeCloseTo(12, 2);
+    expect(byName.get('whole milk')?.confidence).toBe('matched');
+    expect(byName.get('whole milk')?.lineCost).toBeCloseTo(3.69, 2);
+    expect(byName.get('olive oil')?.lineCost).toBeCloseTo(7.99, 2);
+    expect(byName.get('cilantro')?.lineCost).toBeCloseTo(0.99, 2);
+    expect(payload.unresolved).toEqual([]);
+    expect(payload.planSubtotal).toBeCloseTo(12 + 3.69 + 7.99 + 0.99, 2);
+    expect(payload.total).toBe(payload.planSubtotal + payload.extrasSubtotal);
+  });
+
+  it('price_meal_plan explains what is missing when credentials are absent', async () => {
+    // a plan must exist so the credential check is what fails
+    await callTool(app, 'push_meal_plan', {
+      meals: [
+        {
+          mealType: 'dinner',
+          recipe: {
+            title: 'Supper',
+            stepsMarkdown: '1. Cook.',
+            ingredients: [{ name: 'cilantro', quantity: null, unit: null, section: 'produce' }],
+          },
+        },
+      ],
+    });
+    app = buildApp(
+      db,
+      { KROGER_CLIENT_ID: undefined, KROGER_LOCATION_ID: undefined },
+      fakeKrogerFetch().fetch,
+    );
+    await rpc(app, 'initialize', {
+      protocolVersion: '2025-06-18',
+      capabilities: {},
+      clientInfo: { name: 'vitest', version: '0.0.0' },
+    });
+    const result = await callTool(app, 'price_meal_plan', {});
+    expect(result.isError).toBe(true);
+    expect(result.content[0]?.text).toContain('KROGER_CLIENT_ID');
+    expect(result.content[0]?.text).toContain('environment');
+  });
+
+  it('frequent_items counts grocery names across completed plans only', async () => {
+    const push = async (): Promise<number> =>
+      payloadOf<PlanPayload>(
+        await callTool(app, 'push_meal_plan', {
+          meals: [
+            {
+              mealType: 'dinner',
+              recipe: {
+                title: 'Repeat',
+                stepsMarkdown: '1. Cook.',
+                ingredients: [
+                  { name: 'ground beef', quantity: 1, unit: 'lb', section: 'meat-seafood' },
+                  { name: 'cilantro', quantity: null, unit: null, section: 'produce' },
+                ],
+              },
+            },
+          ],
+        }),
+      ).planId;
+
+    const first = await push();
+    await push(); // stays upcoming
+    await callTool(app, 'complete_meal_plan', {});
+
+    const afterFirst = payloadOf<Array<{ name: string; count: number }>>(
+      await callTool(app, 'frequent_items', {}),
+    );
+    expect(afterFirst.map((item) => item.name)).toEqual(['cilantro', 'ground beef']);
+    expect(afterFirst.every((item) => item.count === 1)).toBe(true);
+
+    // second push landed as upcoming; activating and completing it bumps counts
+    await callTool(app, 'activate_meal_plan', { planId: first + 1 });
+    await callTool(app, 'complete_meal_plan', {});
+
+    const afterSecond = payloadOf<Array<{ name: string; count: number }>>(
+      await callTool(app, 'frequent_items', {}),
+    );
+    expect(afterSecond.map((item) => [item.name, item.count]).sort()).toEqual([
+      ['cilantro', 2],
+      ['ground beef', 2],
+    ]);
+
+    const capped = payloadOf<Array<{ name: string }>>(
+      await callTool(app, 'frequent_items', { limit: 1 }),
+    );
+    expect(capped).toHaveLength(1);
   });
 });

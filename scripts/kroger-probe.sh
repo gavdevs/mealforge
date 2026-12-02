@@ -92,23 +92,25 @@ for term in "${TERMS[@]}"; do
   printf '\n   "%s"\n' "$term"
   jq -r '
     .data[]? as $p
+    | ($p.nutritionInformation | (if type=="array" then .[0] else . end)) as $nut
     | $p.items[]? as $i
     | [
         ($p.description // "?"),
+        ($i.itemId // $i.upc // "?"),
         ($i.size // "?"),
         (if $i.price then ("$" + (($i.price.promo // 0) as $pr
            | if $pr > 0 and $pr < ($i.price.regular // 0) then ($pr|tostring) + " (was " + (($i.price.regular // 0)|tostring) + ")"
              else (($i.price.regular // 0)|tostring) end)) else "no-price" end),
         ($i.inventory.stockLevel // "-"),
-        (($p.aisleLocations // [])[0].description // "-"),
-        (if ($p.nutritionInformation.ingredientStatement // "") != "" then "nutrition" else "-" end)
+        (if ($i.fulfillment.curbside // false) then "curbside" else "no-curbside" end),
+        (if (($nut.ingredientStatement // "") != "") then "ingredients" else "-" end)
       ] | @tsv' "$FILE" |
-    awk -F'\t' '{printf "     %-52s %-9s %-18s %-5s %-9s %s\n", substr($1,1,52), $2, $3, $4, $5, $6}'
+    awk -F'\t' '{printf "     %-46s %-14s %-16s %-18s %-6s %-11s %s\n", substr($1,1,46), $2, $3, $4, $5, $6, $7}'
 
-  PROBED=$((PROBED + $(jq -r '[.data[]? | .items[]?] | length' "$FILE")))
-  NUTRITION_HITS=$((NUTRITION_HITS + $(jq -r '[.data[]? | select((.nutritionInformation.ingredientStatement // "") != "")] | length' "$FILE")))
-  PRICE_HITS=$((PRICE_HITS + $(jq -r '[.data[]? | .items[]? | select(.price != null)] | length' "$FILE")))
-  AISLE_HITS=$((AISLE_HITS + $(jq -r '[.data[]? | select((.aisleLocations // []) | length > 0)] | length' "$FILE")))
+  PROBED=$((PROBED + $(jq -r '[.data[]? | .items[]?] | length // 0' "$FILE" 2>/dev/null || echo 0)))
+  NUTRITION_HITS=$((NUTRITION_HITS + $(jq -r '[.data[]? | ((.nutritionInformation | (if type=="array" then .[0] else . end)).ingredientStatement // "") != ""] | map(if . then 1 else 0 end) | add // 0' "$FILE" 2>/dev/null || echo 0)))
+  PRICE_HITS=$((PRICE_HITS + $(jq -r '[.data[]? | .items[]? | select(.price != null)] | length' "$FILE" 2>/dev/null || echo 0)))
+  AISLE_HITS=$((AISLE_HITS + $(jq -r '[.data[]? | select((.aisleLocations // []) | length > 0)] | length' "$FILE" 2>/dev/null || echo 0)))
 done
 
 # --- 4. verdict ------------------------------------------------------------

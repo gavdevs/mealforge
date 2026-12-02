@@ -9,6 +9,10 @@ export interface GroceryItemRow {
   planId: number;
   name: string;
   quantityText: string;
+  // canonical total the cost model prices against (ml, g, or a raw count);
+  // null for a to-taste line or a bare count
+  quantity: number | null;
+  unit: string | null;
   section: string;
   checked: boolean;
   isManual: boolean;
@@ -21,6 +25,8 @@ function toRow(row: typeof groceryItems.$inferSelect): GroceryItemRow {
     planId: row.planId,
     name: row.name,
     quantityText: row.quantityText,
+    quantity: row.quantity,
+    unit: row.unit,
     section: row.section,
     checked: row.checked,
     isManual: row.isManual,

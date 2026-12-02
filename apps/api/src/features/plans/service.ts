@@ -8,7 +8,15 @@ import { planDisplayName } from '@mealforge/shared/utils';
 import { and, asc, desc, eq, inArray, notInArray } from 'drizzle-orm';
 
 import type { Db } from '../../db/client';
-import { groceryItems, mealPlans, meals, recipeIngredients, recipes } from '../../db/schema';
+import {
+  groceryItems,
+  krogerCartPushes,
+  krogerLineMatches,
+  mealPlans,
+  meals,
+  recipeIngredients,
+  recipes,
+} from '../../db/schema';
 import { aggregateIngredients } from '../grocery/aggregate';
 
 export interface PlanMeal {
@@ -237,6 +245,8 @@ export function pushMealPlan(db: Db, input: PushMealPlanInput): PushMealPlanResu
           .set({
             name: item.name,
             quantityText: item.quantityText,
+            quantity: item.quantity,
+            unit: item.unit,
             section: item.section,
             sortOrder: item.sortOrder,
           })
@@ -249,6 +259,8 @@ export function pushMealPlan(db: Db, input: PushMealPlanInput): PushMealPlanResu
             name: item.name,
             normalizedKey: item.normalizedKey,
             quantityText: item.quantityText,
+            quantity: item.quantity,
+            unit: item.unit,
             section: item.section,
             sortOrder: item.sortOrder,
           })
@@ -363,13 +375,19 @@ export function completePlan(db: Db, planId: number): PlanSummary {
   if (plan.status === 'completed') {
     return toSummary(plan, mealsForPlan(db, plan.id));
   }
-  const updated = db
-    .update(mealPlans)
-    .set({ status: 'completed', completedAt: new Date(), updatedAt: new Date() })
-    .where(eq(mealPlans.id, plan.id))
-    .returning()
-    .get() as PlanRow;
-  return toSummary(updated, mealsForPlan(db, plan.id));
+  return db.transaction((tx) => {
+    const updated = tx
+      .update(mealPlans)
+      .set({ status: 'completed', completedAt: new Date(), updatedAt: new Date() })
+      .where(eq(mealPlans.id, plan.id))
+      .returning()
+      .get() as PlanRow;
+    // Spec §9: Kroger matches and the push ledger live only while the plan is
+    // live. The ledger must not outlive the plan it guards.
+    tx.delete(krogerLineMatches).where(eq(krogerLineMatches.planId, plan.id)).run();
+    tx.delete(krogerCartPushes).where(eq(krogerCartPushes.planId, plan.id)).run();
+    return toSummary(updated, mealsForPlan(tx, plan.id));
+  });
 }
 
 export function renamePlan(db: Db, planId: number, name: string | null): PlanSummary {

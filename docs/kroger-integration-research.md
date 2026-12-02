@@ -19,7 +19,7 @@ Next step: owner picks the decisions in §9, then this becomes `docs/kroger-inte
 | Wanted | Public API | Notes |
 | --- | --- | --- |
 | Read / edit / clear the cart | ✗ | `PUT /v1/cart/add` only. Partner Cart API has CRUD; needs a Kroger contract. |
-| Undo a bad push reliably | ~ | Add the same UPC with a **negative quantity** to decrement (Kroger FAQ). No verification possible. |
+| Undo a bad push reliably | ✗ | Negative quantities are **rejected** with `CART-2012 "Quantity must be at least 1"` (probed live 2026-12-02), despite the FAQ. The only undo is the household removing items manually in the Smith's site/app. This is why confirm-then-push and the per-plan push ledger are mandatory. |
 | See order history / what we bought | ✗ | Not exposed. This is why "typical items" must come from MealForge's own history. |
 | Apply digital coupons / multi-buy (BOGO, B3G3) | ✗ | `promo` is the simple shelf/loyalty sale price. Bulk deals resolve at checkout. |
 | Pick the store the cart goes to | ✗ | No store parameter on add-to-cart. Cart follows the account/site store — **unverified, day-1 test**. |

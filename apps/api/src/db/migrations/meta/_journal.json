@@ -22,6 +22,20 @@
       "when": 1783900934023,
       "tag": "0002_majestic_smasher",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796197575580,
+      "tag": "0003_optimal_baron_strucker",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1796202864979,
+      "tag": "0004_gray_reaper",
+      "breakpoints": true
     }
   ]
 }
