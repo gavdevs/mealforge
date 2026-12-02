@@ -104,7 +104,7 @@ function toPanel(panel: z.infer<typeof nutritionPanelSchema>): KrogerNutritionPa
   if (size != null) {
     const unit = size.unitOfMeasure?.abbreviation;
     result.servingSize = {
-      quantity: size.quantity,
+      ...(size.quantity !== undefined ? { quantity: size.quantity } : {}),
       ...(unit !== undefined ? { unitOfMeasure: { abbreviation: unit } } : {}),
     };
   }
