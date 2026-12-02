@@ -15,7 +15,10 @@ export default defineConfig({
       // a cached grocery list is worse than a slow one
       workbox: {
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/mcp/, /^\/trpc/],
+        // never let the service worker answer for the API, MCP, or the OAuth
+        // callback — a cached grocery list is worse than a slow one, and a
+        // hijacked callback makes account linking look broken
+        navigateFallbackDenylist: [/^\/mcp/, /^\/trpc/, /^\/kroger/],
         runtimeCaching: [],
       },
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],

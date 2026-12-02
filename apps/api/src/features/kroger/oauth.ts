@@ -41,8 +41,9 @@ export function createOAuthStateStore(options: {
     },
     consume(state: string): boolean {
       const expiresAt = expiries.get(state);
-      // Always drop the state so a replay can never succeed.
-      expiries.delete(state);
+      // The state stays until its TTL: it is a CSRF marker, not a nonce.
+      // Kroger's authorization code is the single-use element (Kroger rejects
+      // a redeemed code), and real browsers double-navigate OAuth redirects.
       return expiresAt !== undefined && options.now() <= expiresAt;
     },
   };

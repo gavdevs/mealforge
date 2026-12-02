@@ -54,7 +54,7 @@ function callerWith(db: Db, env: Record<string, string | undefined>, fake = fake
 }
 
 describe('OAuth state', () => {
-  it('issues a random single-use state', async () => {
+  it('issues a random state that tolerates replay within its TTL', async () => {
     const { createOAuthStateStore } = await oauthApi();
     const states = createOAuthStateStore({ now: () => NOW });
     const first = states.issue();
@@ -63,8 +63,10 @@ describe('OAuth state', () => {
     expect(first.length).toBeGreaterThanOrEqual(32);
 
     expect(states.consume(first)).toBe(true);
-    // replay of the same state is refused
-    expect(states.consume(first)).toBe(false);
+    // replay of the same state is tolerated within the TTL: the state is a
+    // CSRF marker, the single-use element is Kroger's authorization code,
+    // and real browsers double-navigate the redirect (client preview tabs)
+    expect(states.consume(first)).toBe(true);
     expect(states.consume(second)).toBe(true);
   });
 
@@ -172,20 +174,38 @@ describe('GET /kroger/callback', () => {
     expect(row.scope).toContain('cart.basic:write');
   });
 
-  it('rejects a replayed state without calling Kroger again', async () => {
+  it('re-runs the exchange for a replayed state and shows Kroger refusal', async () => {
+    // The state is a CSRF marker, not a nonce: real browsers double-navigate
+    // OAuth redirects, so a replayed state re-enters the route. The single-use
+    // element is Kroger's code — a redeemed code fails the exchange.
     const db = testDb();
     const fake = fakeKrogerFetch();
-    const state = await startLink(db, fake);
-    const app = buildApp(db, krogerEnv(), fake.fetch);
+    let calls = 0;
+    const singleUseCode = async (
+      input: Parameters<typeof fetch>[0],
+      init?: Parameters<typeof fetch>[1],
+    ) => {
+      calls += 1;
+      if (calls > 1) {
+        return new Response(
+          JSON.stringify({ error: 'invalid_grant', error_description: 'code already redeemed' }),
+          { status: 400 },
+        );
+      }
+      return fake.fetch(input, init);
+    };
+    const state = await startLink(db, { ...fake, fetch: singleUseCode as typeof fetch });
+    const app = buildApp(db, krogerEnv(), singleUseCode as typeof fetch);
 
     expect((await app.request(`/kroger/callback?code=c1&state=${state}`)).status).toBe(200);
     const replay = await app.request(`/kroger/callback?code=c2&state=${state}`);
 
     expect(replay.status).toBe(400);
     const html = await replay.text();
+    expect(html).toContain('invalid_grant');
     expect(html).toContain('link_kroger_account');
     expect(html).not.toContain('synthetic-secret');
-    expect(fake.userTokenRequests()).toHaveLength(1);
+    expect(calls).toBe(2);
   });
 
   it('reports a rejected code as an instruction to link again', async () => {
