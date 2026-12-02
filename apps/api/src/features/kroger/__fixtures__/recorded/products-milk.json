@@ -1,1 +1,1534 @@
-{"data":[{"productId":"0001111041769","upc":"0001111041769","productPageURI":"/p/smith-s-2-reduced-fat-milk-gallon/0001111041769?cid=dis.api.tpi_products-api_20240521_b:all_c:p_t:mealforgeai-bbck01wp","aisleLocations":[{"bayNumber":"50","description":"DAIRY","number":"100","numberOfFacings":"4","side":"R","shelfNumber":"2","shelfPositionInBay":"1"},{"bayNumber":"50","description":"DAIRY","number":"100","numberOfFacings":"4","side":"R","shelfNumber":"3","shelfPositionInBay":"1"},{"bayNumber":"49","description":"DAIRY","number":"100","numberOfFacings":"2","side":"R","shelfNumber":"2","shelfPositionInBay":"1"},{"bayNumber":"49","description":"DAIRY","number":"100","numberOfFacings":"2","side":"R","shelfNumber":"3","shelfPositionInBay":"1"}],"brand":"Smith's","categories":["Dairy"],"countryOrigin":"UNITED STATES","description":"Smith's™ 2% Reduced Fat Milk Gallon","snapEligible":true,"manufacturerDeclarations":["Live Naturally","Kosher","Egg Free","Fish Free","Free from Peanuts","Tree Nuts Free","Soy Free"],"sweeteningMethods":[{"code":"NONE","name":"NONE"}],"allergens":[{"levelOfContainmentName":"Free from","name":"Tree Nuts and Their Derivatives"},{"levelOfContainmentName":"Free from","name":"Soybean and its Derivatives"},{"levelOfContainmentName":"Free from","name":"Eggs and their derivates"},{"levelOfContainmentName":"Free from","name":"Wheat and Their Derivatives"},{"levelOfContainmentName":"Free from","name":"Fish and their derivates"},{"levelOfContainmentName":"Free from","name":"Peanuts and their derivates"},{"levelOfContainmentName":"Free from","name":"Crustaceans and their derivates"},{"levelOfContainmentName":"Contains","name":"Milk and its derivates"}],"allergensDescription":"Contains Milk and its derivates. Free from Crustaceans and their derivates,Wheat and Their Derivatives,Eggs and their derivates,Fish and their derivates,Soybean and its Derivatives,Tree Nuts and Their Derivatives,Peanuts and their derivates.","organicClaimName":"NO","receiptDescription":"SMITH RF MILK","restrictions":{},"warnings":"KEEP REFRIGERATED","images":[{"perspective":"right","sizes":[{"size":"xlarge","url":"https://www.kroger.com/product/images/xlarge/right/0001111041769"},{"size":"large","url":"https://www.kroger.com/product/images/large/right/0001111041769"},{"size":"medium","url":"https://www.kroger.com/product/images/medium/right/0001111041769"},{"size":"small","url":"https://www.kroger.com/product/images/small/right/0001111041769"},{"size":"thumbnail","url":"https://www.kroger.com/product/images/thumbnail/right/0001111041769"}]},{"perspective":"back","sizes":[{"size":"xlarge","url":"https://www.kroger.com/product/images/xlarge/back/0001111041769"},{"size":"large","url":"https://www.kroger.com/product/images/large/back/0001111041769"},{"size":"medium","url":"https://www.kroger.com/product/images/medium/back/0001111041769"},{"size":"small","url":"https://www.kroger.com/product/images/small/back/0001111041769"},{"size":"thumbnail","url":"https://www.kroger.com/product/images/thumbnail/back/0001111041769"}]},{"perspective":"front","featured":true,"sizes":[{"size":"xlarge","url":"https://www.kroger.com/product/images/xlarge/front/0001111041769"},{"size":"large","url":"https://www.kroger.com/product/images/large/front/0001111041769"},{"size":"medium","url":"https://www.kroger.com/product/images/medium/front/0001111041769"},{"size":"small","url":"https://www.kroger.com/product/images/small/front/0001111041769"},{"size":"thumbnail","url":"https://www.kroger.com/product/images/thumbnail/front/0001111041769"}]},{"perspective":"left","sizes":[{"size":"xlarge","url":"https://www.kroger.com/product/images/xlarge/left/0001111041769"},{"size":"large","url":"https://www.kroger.com/product/images/large/left/0001111041769"},{"size":"medium","url":"https://www.kroger.com/product/images/medium/left/0001111041769"},{"size":"small","url":"https://www.kroger.com/product/images/small/left/0001111041769"},{"size":"thumbnail","url":"https://www.kroger.com/product/images/thumbnail/left/0001111041769"}]}],"items":[{"itemId":"0001111041769","inventory":{"stockLevel":"HIGH"},"favorite":false,"fulfillment":{"curbside":true,"delivery":true,"inStore":true,"shipToHome":false},"price":{"regular":3.69,"expirationDate":{"value":"9999-12-31T00:00:00Z","timezone":"Z"},"effectiveDate":{"value":"2026-11-27T13:33:41.499Z","timezone":"Z"}},"size":"1 gal","soldBy":"UNIT"}],"itemInformation":{"depth":"6.12","height":"9.89","width":"6.07","grossWeight":"8.75 [lb_av]","netWeight":"8.62 [lb_av]"},"temperature":{"indicator":"Refrigerated","heatSensitive":false},"ratingsAndReviews":{"averageOverallRating":3.25,"totalReviewCount":4},"nutritionInformation":[{"ingredientStatement":"Milk, Skim Milk, Vitamin A Palmitate, Vitamin D3.","servingSize":{"quantity":8,"unitOfMeasure":{"abbreviation":"fl oz","code":"OZA","name":"Fluid ounce (US)"}},"nutrients":[{"code":"CA","description":"calcium","displayName":"Calcium","percentDailyIntake":25,"precision":{},"unitOfMeasure":{}},{"code":"PRO-","description":"protein, total; method of determination unknown or variable","displayName":"Protein","quantity":8,"precision":{},"unitOfMeasure":{"code":"GRM","name":"Gram"}},{"code":"SUGAD","description":"sugar, added","displayName":"Added Sugar","precision":{},"unitOfMeasure":{"code":"GRM","name":"Gram"}},{"code":"FASAT","description":"fatty acids, total saturated","displayName":"Saturated Fat","percentDailyIntake":15,"quantity":3,"precision":{},"unitOfMeasure":{"code":"GRM","name":"Gram"}},{"code":"CHOL-","description":"cholesterol; method of determination unknown or variable","displayName":"Cholesterol","percentDailyIntake":7,"quantity":20,"precision":{},"unitOfMeasure":{"code":"MGM","name":"Milligram"}},{"code":"FATRN","description":"fatty acids, total trans","displayName":"Trans Fat","precision":{},"unitOfMeasure":{"code":"GRM","name":"Gram"}},{"code":"FIBTSW","description":"fibre, total dietary; Wenlock modification","displayName":"Dietary Fiber","precision":{},"unitOfMeasure":{"code":"GRM","name":"Gram"}},{"code":"K","description":"potassium","displayName":"Potassium","percentDailyIntake":8,"precision":{},"unitOfMeasure":{}},{"code":"ENER-","description":"energy; method of determination unknown or variable","displayName":"Calories","quantity":120,"precision":{},"unitOfMeasure":{"code":"E14","name":"Kilocalorie (international table)"}},{"code":"NA","description":"sodium","displayName":"Sodium","percentDailyIntake":4,"quantity":105,"precision":{},"unitOfMeasure":{"code":"MGM","name":"Milligram"}},{"code":"FAT","description":"fat, total","displayName":"Total Fat","percentDailyIntake":6,"quantity":5,"precision":{},"unitOfMeasure":{"code":"GRM","name":"Gram"}},{"code":"VITA","description":"vitamin A; calculated by summation of the vitamin A activities of retinol and the active carotenoids","displayName":"Vitamin A","percentDailyIntake":15,"precision":{},"unitOfMeasure":{}},{"code":"SUGAR","description":"sugars, total","displayName":"Sugar","quantity":12,"precision":{},"unitOfMeasure":{"code":"GRM","name":"Gram"}},{"code":"VITD","description":"vitamin D; calculated by summation of ergocalciferol and cholecalciferol","displayName":"Vitamin D","percentDailyIntake":10,"precision":{},"unitOfMeasure":{}},{"code":"CHO-","description":"carbohydrate, total; method of determination unknown or variable","displayName":"Total Carbohydrate","percentDailyIntake":4,"quantity":12,"precision":{},"unitOfMeasure":{"code":"GRM","name":"Gram"}}],"preparationState":{"code":"UNPREPARED","name":"Unprepared"},"servingsPerPackage":{"description":"16.0 Approximately","value":16},"nutritionalRating":"55"}]},{"productId":"0001111040138","upc":"0001111040138","productPageURI":"/p/smith-s-vitamin-d-whole-milk-gallon/0001111040138?cid=dis.api.tpi_products-api_20240521_b:all_c:p_t:mealforgeai-bbck01wp","aisleLocations":[{"bayNumber":"48","description":"DAIRY","number":"100","numberOfFacings":"4","side":"R","shelfNumber":"2","shelfPositionInBay":"1"},{"bayNumber":"48","description":"DAIRY","number":"100","numberOfFacings":"4","side":"R","shelfNumber":"3","shelfPositionInBay":"1"},{"bayNumber":"49","description":"DAIRY","number":"100","numberOfFacings":"2","side":"R","shelfNumber":"2","shelfPositionInBay":"2"},{"bayNumber":"49","description":"DAIRY","number":"100","numberOfFacings":"2","side":"R","shelfNumber":"3","shelfPositionInBay":"2"}],"brand":"Smith's","categories":["Dairy"],"countryOrigin":"UNITED STATES","description":"Smith's™ Vitamin D Whole Milk Gallon","snapEligible":true,"manufacturerDeclarations":["Live Naturally","Kosher","Egg Free","Fish Free","Free from Peanuts","Tree Nuts Free","Soy Free"],"sweeteningMethods":[{"code":"NONE","name":"NONE"}],"allergens":[{"levelOfContainmentName":"Free from","name":"Eggs and their derivates"},{"levelOfContainmentName":"Free from","name":"Soybean and its Derivatives"},{"levelOfContainmentName":"Free from","name":"Peanuts and their derivates"},{"levelOfContainmentName":"Free from","name":"Wheat and Their Derivatives"},{"levelOfContainmentName":"Free from","name":"Fish and their derivates"},{"levelOfContainmentName":"Contains","name":"Milk and its derivates"},{"levelOfContainmentName":"Free from","name":"Tree Nuts and Their Derivatives"},{"levelOfContainmentName":"Free from","name":"Crustaceans and their derivates"}],"allergensDescription":"Contains Milk and its derivates. Free from Crustaceans and their derivates,Wheat and Their Derivatives,Eggs and their derivates,Fish and their derivates,Soybean and its Derivatives,Tree Nuts and Their Derivatives,Peanuts and their derivates.","organicClaimName":"NO","receiptDescription":"SMITH MILK","restrictions":{},"warnings":"KEEP REFRIGERATED","images":[{"perspective":"right","sizes":[{"size":"xlarge","url":"https://www.kroger.com/product/images/xlarge/right/0001111040138"},{"size":"large","url":"https://www.kroger.com/product/images/large/right/0001111040138"},{"size":"medium","url":"https://www.kroger.com/product/images/medium/right/0001111040138"},{"size":"small","url":"https://www.kroger.com/product/images/small/right/0001111040138"},{"size":"thumbnail","url":"https://www.kroger.com/product/images/thumbnail/right/0001111040138"}]},{"perspective":"back","sizes":[{"size":"xlarge","url":"https://www.kroger.com/product/images/xlarge/back/0001111040138"},{"size":"large","url":"https://www.kroger.com/product/images/large/back/0001111040138"},{"size":"medium","url":"https://www.kroger.com/product/images/medium/back/0001111040138"},{"size":"small","url":"https://www.kroger.com/product/images/small/back/0001111040138"},{"size":"thumbnail","url":"https://www.kroger.com/product/images/thumbnail/back/0001111040138"}]},{"perspective":"front","featured":true,"sizes":[{"size":"xlarge","url":"https://www.kroger.com/product/images/xlarge/front/0001111040138"},{"size":"large","url":"https://www.kroger.com/product/images/large/front/0001111040138"},{"size":"medium","url":"https://www.kroger.com/product/images/medium/front/0001111040138"},{"size":"small","url":"https://www.kroger.com/product/images/small/front/0001111040138"},{"size":"thumbnail","url":"https://www.kroger.com/product/images/thumbnail/front/0001111040138"}]},{"perspective":"left","sizes":[{"size":"xlarge","url":"https://www.kroger.com/product/images/xlarge/left/0001111040138"},{"size":"large","url":"https://www.kroger.com/product/images/large/left/0001111040138"},{"size":"medium","url":"https://www.kroger.com/product/images/medium/left/0001111040138"},{"size":"small","url":"https://www.kroger.com/product/images/small/left/0001111040138"},{"size":"thumbnail","url":"https://www.kroger.com/product/images/thumbnail/left/0001111040138"}]}],"items":[{"itemId":"0001111040138","inventory":{"stockLevel":"HIGH"},"favorite":false,"fulfillment":{"curbside":true,"delivery":true,"inStore":true,"shipToHome":false},"price":{"regular":3.69,"expirationDate":{"value":"9999-12-31T00:00:00Z","timezone":"Z"},"effectiveDate":{"value":"2026-11-27T13:33:37.748Z","timezone":"Z"}},"size":"1 gal","soldBy":"UNIT"}],"itemInformation":{"depth":"6.12","height":"9.89","width":"6.07","grossWeight":"8.72 [lb_av]","netWeight":"8.6 [lb_av]"},"temperature":{"indicator":"Refrigerated","heatSensitive":false},"ratingsAndReviews":{"averageOverallRating":5,"totalReviewCount":1},"nutritionInformation":[{"ingredientStatement":"Milk, Vitamin D3.","servingSize":{"quantity":8,"unitOfMeasure":{"abbreviation":"fl oz","code":"OZA","name":"Fluid ounce (US)"}},"nutrients":[{"code":"FAT","description":"fat, total","displayName":"Total Fat","percentDailyIntake":10,"quantity":8,"precision":{},"unitOfMeasure":{"code":"GRM","name":"Gram"}},{"code":"FATRN","description":"fatty acids, total trans","displayName":"Trans Fat","precision":{},"unitOfMeasure":{"code":"GRM","name":"Gram"}},{"code":"ENER-","description":"energy; method of determination unknown or variable","displayName":"Calories","quantity":150,"precision":{},"unitOfMeasure":{"code":"E14","name":"Kilocalorie (international table)"}},{"code":"SUGAD","description":"sugar, added","displayName":"Added Sugar","precision":{},"unitOfMeasure":{"code":"GRM","name":"Gram"}},{"code":"CHO-","description":"carbohydrate, total; method of determination unknown or variable","displayName":"Total Carbohydrate","percentDailyIntake":4,"quantity":12,"precision":{},"unitOfMeasure":{"code":"GRM","name":"Gram"}},{"code":"NA","description":"sodium","displayName":"Sodium","percentDailyIntake":4,"quantity":105,"precision":{},"unitOfMeasure":{"code":"MGM","name":"Milligram"}},{"code":"FIBTSW","description":"fibre, total dietary; Wenlock modification","displayName":"Dietary Fiber","precision":{},"unitOfMeasure":{"code":"GRM","name":"Gram"}},{"code":"CA","description":"calcium","displayName":"Calcium","percentDailyIntake":20,"precision":{},"unitOfMeasure":{}},{"code":"VITD","description":"vitamin D; calculated by summation of ergocalciferol and cholecalciferol","displayName":"Vitamin D","percentDailyIntake":10,"precision":{},"unitOfMeasure":{}},{"code":"CHOL-","description":"cholesterol; method of determination unknown or variable","displayName":"Cholesterol","percentDailyIntake":11,"quantity":35,"precision":{},"unitOfMeasure":{"code":"MGM","name":"Milligram"}},{"code":"SUGAR","description":"sugars, total","displayName":"Sugar","quantity":12,"precision":{},"unitOfMeasure":{"code":"GRM","name":"Gram"}},{"code":"PRO-","description":"protein, total; method of determination unknown or variable","displayName":"Protein","quantity":8,"precision":{},"unitOfMeasure":{"code":"GRM","name":"Gram"}},{"code":"FASAT","description":"fatty acids, total saturated","displayName":"Saturated Fat","percentDailyIntake":24,"quantity":5,"precision":{},"unitOfMeasure":{"code":"GRM","name":"Gram"}},{"code":"K","description":"potassium","displayName":"Potassium","percentDailyIntake":8,"precision":{},"unitOfMeasure":{}}],"preparationState":{"code":"UNPREPARED","name":"Unprepared"},"servingsPerPackage":{"description":"16.0 Approximately","value":16},"nutritionalRating":"50"}]},{"productId":"0001111041768","upc":"0001111041768","productPageURI":"/p/smith-s-2-reduced-fat-milk-half-gallon/0001111041768?cid=dis.api.tpi_products-api_20240521_b:all_c:p_t:mealforgeai-bbck01wp","aisleLocations":[{"bayNumber":"50","description":"DAIRY","number":"100","numberOfFacings":"6","side":"R","shelfNumber":"4","shelfPositionInBay":"1"},{"bayNumber":"49","description":"DAIRY","number":"100","numberOfFacings":"3","side":"R","shelfNumber":"4","shelfPositionInBay":"1"},{"bayNumber":"49","description":"DAIRY","number":"100","numberOfFacings":"3","side":"R","shelfNumber":"6","shelfPositionInBay":"1"}],"brand":"Smith's","categories":["Dairy"],"countryOrigin":"UNITED STATES","description":"Smith's™ 2% Reduced Fat Milk Half Gallon","snapEligible":true,"manufacturerDeclarations":["Live Naturally","Kosher"],"sweeteningMethods":[{"code":"NONE","name":"NONE"}],"allergens":[{"levelOfContainmentName":"Contains","name":"Milk and its derivates"}],"allergensDescription":"Contains Milk and its derivates.","organicClaimName":"NO","receiptDescription":"SMITH RF MILK","restrictions":{},"warnings":"KEEP REFRIGERATED","images":[{"perspective":"back","sizes":[{"size":"xlarge","url":"https://www.kroger.com/product/images/xlarge/back/0001111041768"},{"size":"large","url":"https://www.kroger.com/product/images/large/back/0001111041768"},{"size":"medium","url":"https://www.kroger.com/product/images/medium/back/0001111041768"},{"size":"small","url":"https://www.kroger.com/product/images/small/back/0001111041768"},{"size":"thumbnail","url":"https://www.kroger.com/product/images/thumbnail/back/0001111041768"}]},{"perspective":"right","sizes":[{"size":"xlarge","url":"https://www.kroger.com/product/images/xlarge/right/0001111041768"},{"size":"large","url":"https://www.kroger.com/product/images/large/right/0001111041768"},{"size":"medium","url":"https://www.kroger.com/product/images/medium/right/0001111041768"},{"size":"small","url":"https://www.kroger.com/product/images/small/right/0001111041768"},{"size":"thumbnail","url":"https://www.kroger.com/product/images/thumbnail/right/0001111041768"}]},{"perspective":"front","featured":true,"sizes":[{"size":"xlarge","url":"https://www.kroger.com/product/images/xlarge/front/0001111041768"},{"size":"large","url":"https://www.kroger.com/product/images/large/front/0001111041768"},{"size":"medium","url":"https://www.kroger.com/product/images/medium/front/0001111041768"},{"size":"small","url":"https://www.kroger.com/product/images/small/front/0001111041768"},{"size":"thumbnail","url":"https://www.kroger.com/product/images/thumbnail/front/0001111041768"}]},{"perspective":"left","sizes":[{"size":"xlarge","url":"https://www.kroger.com/product/images/xlarge/left/0001111041768"},{"size":"large","url":"https://www.kroger.com/product/images/large/left/0001111041768"},{"size":"medium","url":"https://www.kroger.com/product/images/medium/left/0001111041768"},{"size":"small","url":"https://www.kroger.com/product/images/small/left/0001111041768"},{"size":"thumbnail","url":"https://www.kroger.com/product/images/thumbnail/left/0001111041768"}]}],"items":[{"itemId":"0001111041768","inventory":{"stockLevel":"TEMPORARILY_OUT_OF_STOCK"},"favorite":false,"fulfillment":{"curbside":true,"delivery":true,"inStore":true,"shipToHome":false},"price":{"regular":2.39,"expirationDate":{"value":"9999-12-31T00:00:00Z","timezone":"Z"},"effectiveDate":{"value":"2026-11-27T13:33:53.803Z","timezone":"Z"}},"size":"1/2 gal","soldBy":"UNIT"}],"itemInformation":{"depth":"4.0","height":"9.89","width":"4.0","grossWeight":"4.41 [lb_av]","netWeight":"4.31 [lb_av]"},"temperature":{"indicator":"Refrigerated","heatSensitive":false},"ratingsAndReviews":{"averageOverallRating":3.14,"totalReviewCount":7},"nutritionInformation":[{"ingredientStatement":"Milk, Skim Milk, Vitamin A Palmitate, Vitamin D3.","servingSize":{"quantity":8,"unitOfMeasure":{"abbreviation":"fl oz","code":"OZA","name":"Fluid ounce (US)"}},"nutrients":[{"code":"VITA","description":"vitamin A; calculated by summation of the vitamin A activities of retinol and the active carotenoids","displayName":"Vitamin A","percentDailyIntake":15,"quantity":150,"precision":{"code":"APPROXIMATELY","name":"Approximately"},"unitOfMeasure":{"code":"MC","name":"Microgram"}},{"code":"VITD","description":"vitamin D; calculated by summation of ergocalciferol and cholecalciferol","displayName":"Vitamin D","percentDailyIntake":10,"quantity":2.5,"precision":{"code":"APPROXIMATELY","name":"Approximately"},"unitOfMeasure":{"code":"MC","name":"Microgram"}},{"code":"CHOL-","description":"cholesterol; method of determination unknown or variable","displayName":"Cholesterol","percentDailyIntake":7,"quantity":20,"precision":{"code":"APPROXIMATELY","name":"Approximately"},"unitOfMeasure":{"code":"MGM","name":"Milligram"}},{"code":"FIBTSW","description":"fibre, total dietary; Wenlock modification","displayName":"Dietary Fiber","precision":{"code":"APPROXIMATELY","name":"Approximately"},"unitOfMeasure":{"code":"GRM","name":"Gram"}},{"code":"SUGAR","description":"sugars, total","displayName":"Sugar","quantity":12,"precision":{"code":"APPROXIMATELY","name":"Approximately"},"unitOfMeasure":{"code":"GRM","name":"Gram"}},{"code":"ENER-","description":"energy; method of determination unknown or variable","displayName":"Calories","quantity":120,"precision":{"code":"APPROXIMATELY","name":"Approximately"},"unitOfMeasure":{"code":"E14","name":"Kilocalorie (international table)"}},{"code":"FASAT","description":"fatty acids, total saturated","displayName":"Saturated Fat","percentDailyIntake":15,"quantity":3,"precision":{"code":"APPROXIMATELY","name":"Approximately"},"unitOfMeasure":{"code":"GRM","name":"Gram"}},{"code":"CA","description":"calcium","displayName":"Calcium","percentDailyIntake":25,"quantity":290,"precision":{"code":"APPROXIMATELY","name":"Approximately"},"unitOfMeasure":{"code":"MGM","name":"Milligram"}},{"code":"K","description":"potassium","displayName":"Potassium","percentDailyIntake":8,"quantity":380,"precision":{"code":"APPROXIMATELY","name":"Approximately"},"unitOfMeasure":{"code":"MGM","name":"Milligram"}},{"code":"PRO-","description":"protein, total; method of determination unknown or variable","displayName":"Protein","quantity":8,"precision":{"code":"APPROXIMATELY","name":"Approximately"},"unitOfMeasure":{"code":"GRM","name":"Gram"}},{"code":"CHO-","description":"carbohydrate, total; method of determination unknown or variable","displayName":"Total Carbohydrate","percentDailyIntake":4,"quantity":12,"precision":{"code":"APPROXIMATELY","name":"Approximately"},"unitOfMeasure":{"code":"GRM","name":"Gram"}},{"code":"SUGAD","description":"sugar, added","displayName":"Added Sugar","precision":{"code":"APPROXIMATELY","name":"Approximately"},"unitOfMeasure":{"code":"GRM","name":"Gram"}},{"code":"FAT","description":"fat, total","displayName":"Total Fat","percentDailyIntake":6,"quantity":5,"precision":{"code":"APPROXIMATELY","name":"Approximately"},"unitOfMeasure":{"code":"GRM","name":"Gram"}},{"code":"NA","description":"sodium","displayName":"Sodium","percentDailyIntake":4,"quantity":105,"precision":{"code":"APPROXIMATELY","name":"Approximately"},"unitOfMeasure":{"code":"MGM","name":"Milligram"}},{"code":"FE","description":"iron, total","displayName":"Iron","precision":{"code":"APPROXIMATELY","name":"Approximately"},"unitOfMeasure":{"code":"MGM","name":"Milligram"}},{"code":"FATRN","description":"fatty acids, total trans","displayName":"Trans Fat","precision":{"code":"APPROXIMATELY","name":"Approximately"},"unitOfMeasure":{"code":"GRM","name":"Gram"}}],"preparationState":{"code":"UNPREPARED","name":"Unprepared"},"servingsPerPackage":{"description":"8.0","value":8},"nutritionalRating":"56"}]},{"productId":"0001111040139","upc":"0001111040139","productPageURI":"/p/smith-s-vitamin-d-whole-milk-half-gallon/0001111040139?cid=dis.api.tpi_products-api_20240521_b:all_c:p_t:mealforgeai-bbck01wp","aisleLocations":[{"bayNumber":"48","description":"DAIRY","number":"100","numberOfFacings":"6","side":"R","shelfNumber":"4","shelfPositionInBay":"1"},{"bayNumber":"48","description":"DAIRY","number":"100","numberOfFacings":"6","side":"R","shelfNumber":"6","shelfPositionInBay":"1"},{"bayNumber":"49","description":"DAIRY","number":"100","numberOfFacings":"3","side":"R","shelfNumber":"4","shelfPositionInBay":"2"},{"bayNumber":"49","description":"DAIRY","number":"100","numberOfFacings":"3","side":"R","shelfNumber":"6","shelfPositionInBay":"2"}],"brand":"Smith's","categories":["Dairy"],"countryOrigin":"UNITED STATES","description":"Smith's™ Vitamin D Whole Milk Half Gallon","snapEligible":true,"manufacturerDeclarations":["Live Naturally","Kosher","Egg Free","Fish Free","Free from Peanuts","Tree Nuts Free","Soy Free"],"sweeteningMethods":[{"code":"NONE","name":"NONE"}],"allergens":[{"levelOfContainmentName":"Free from","name":"Soybean and its Derivatives"},{"levelOfContainmentName":"Contains","name":"Milk and its derivates"},{"levelOfContainmentName":"Free from","name":"Fish and their derivates"},{"levelOfContainmentName":"Free from","name":"Crustaceans and their derivates"},{"levelOfContainmentName":"Free from","name":"Peanuts and their derivates"},{"levelOfContainmentName":"Free from","name":"Tree Nuts and Their Derivatives"},{"levelOfContainmentName":"Free from","name":"Eggs and their derivates"},{"levelOfContainmentName":"Free from","name":"Wheat and Their Derivatives"}],"allergensDescription":"Contains Milk and its derivates. Free from Wheat and Their Derivatives,Crustaceans and their derivates,Eggs and their derivates,Fish and their derivates,Soybean and its Derivatives,Tree Nuts and Their Derivatives,Peanuts and their derivates.","organicClaimName":"NO","receiptDescription":"SMITH MILK","restrictions":{},"images":[{"perspective":"back","sizes":[{"size":"xlarge","url":"https://www.kroger.com/product/images/xlarge/back/0001111040139"},{"size":"large","url":"https://www.kroger.com/product/images/large/back/0001111040139"},{"size":"medium","url":"https://www.kroger.com/product/images/medium/back/0001111040139"},{"size":"small","url":"https://www.kroger.com/product/images/small/back/0001111040139"},{"size":"thumbnail","url":"https://www.kroger.com/product/images/thumbnail/back/0001111040139"}]},{"perspective":"front","featured":true,"sizes":[{"size":"xlarge","url":"https://www.kroger.com/product/images/xlarge/front/0001111040139"},{"size":"large","url":"https://www.kroger.com/product/images/large/front/0001111040139"},{"size":"medium","url":"https://www.kroger.com/product/images/medium/front/0001111040139"},{"size":"small","url":"https://www.kroger.com/product/images/small/front/0001111040139"},{"size":"thumbnail","url":"https://www.kroger.com/product/images/thumbnail/front/0001111040139"}]},{"perspective":"right","sizes":[{"size":"xlarge","url":"https://www.kroger.com/product/images/xlarge/right/0001111040139"},{"size":"large","url":"https://www.kroger.com/product/images/large/right/0001111040139"},{"size":"medium","url":"https://www.kroger.com/product/images/medium/right/0001111040139"},{"size":"small","url":"https://www.kroger.com/product/images/small/right/0001111040139"},{"size":"thumbnail","url":"https://www.kroger.com/product/images/thumbnail/right/0001111040139"}]},{"perspective":"left","sizes":[{"size":"xlarge","url":"https://www.kroger.com/product/images/xlarge/left/0001111040139"},{"size":"large","url":"https://www.kroger.com/product/images/large/left/0001111040139"},{"size":"medium","url":"https://www.kroger.com/product/images/medium/left/0001111040139"},{"size":"small","url":"https://www.kroger.com/product/images/small/left/0001111040139"},{"size":"thumbnail","url":"https://www.kroger.com/product/images/thumbnail/left/0001111040139"}]}],"items":[{"itemId":"0001111040139","inventory":{"stockLevel":"HIGH"},"favorite":false,"fulfillment":{"curbside":true,"delivery":true,"inStore":true,"shipToHome":false},"price":{"regular":2.39,"expirationDate":{"value":"9999-12-31T00:00:00Z","timezone":"Z"},"effectiveDate":{"value":"2026-11-27T13:33:41.053Z","timezone":"Z"}},"size":"1/2 gal","soldBy":"UNIT"}],"itemInformation":{"depth":"4.0","height":"9.89","width":"4.0","grossWeight":"4.1 [lb_av]","netWeight":"4.0 [lb_av]"},"temperature":{"indicator":"Refrigerated","heatSensitive":false},"ratingsAndReviews":{"averageOverallRating":4,"totalReviewCount":4},"nutritionInformation":[{"ingredientStatement":"Milk, Vitamin D3.","servingSize":{"quantity":8,"unitOfMeasure":{"abbreviation":"fl oz","code":"OZA","name":"Fluid ounce (US)"}},"nutrients":[{"code":"K","description":"potassium","displayName":"Potassium","percentDailyIntake":8,"quantity":370,"precision":{"code":"APPROXIMATELY","name":"Approximately"},"unitOfMeasure":{"code":"MGM","name":"Milligram"}},{"code":"CHO-","description":"carbohydrate, total; method of determination unknown or variable","displayName":"Total Carbohydrate","percentDailyIntake":4,"quantity":12,"precision":{"code":"APPROXIMATELY","name":"Approximately"},"unitOfMeasure":{"code":"GRM","name":"Gram"}},{"code":"NA","description":"sodium","displayName":"Sodium","percentDailyIntake":4,"quantity":105,"precision":{"code":"APPROXIMATELY","name":"Approximately"},"unitOfMeasure":{"code":"MGM","name":"Milligram"}},{"code":"PRO-","description":"protein, total; method of determination unknown or variable","displayName":"Protein","quantity":8,"precision":{"code":"APPROXIMATELY","name":"Approximately"},"unitOfMeasure":{"code":"GRM","name":"Gram"}},{"code":"VITD","description":"vitamin D; calculated by summation of ergocalciferol and cholecalciferol","displayName":"Vitamin D","percentDailyIntake":10,"quantity":2.5,"precision":{"code":"APPROXIMATELY","name":"Approximately"},"unitOfMeasure":{"code":"MC","name":"Microgram"}},{"code":"CA","description":"calcium","displayName":"Calcium","percentDailyIntake":20,"quantity":290,"precision":{"code":"APPROXIMATELY","name":"Approximately"},"unitOfMeasure":{"code":"MGM","name":"Milligram"}},{"code":"FAT","description":"fat, total","displayName":"Total Fat","percentDailyIntake":10,"quantity":8,"precision":{"code":"APPROXIMATELY","name":"Approximately"},"unitOfMeasure":{"code":"GRM","name":"Gram"}},{"code":"FIBTSW","description":"fibre, total dietary; Wenlock modification","displayName":"Dietary Fiber","precision":{"code":"APPROXIMATELY","name":"Approximately"},"unitOfMeasure":{"code":"GRM","name":"Gram"}},{"code":"SUGAD","description":"sugar, added","displayName":"Added Sugar","precision":{"code":"APPROXIMATELY","name":"Approximately"},"unitOfMeasure":{"code":"GRM","name":"Gram"}},{"code":"SUGAR","description":"sugars, total","displayName":"Sugar","quantity":12,"precision":{"code":"APPROXIMATELY","name":"Approximately"},"unitOfMeasure":{"code":"GRM","name":"Gram"}},{"code":"FATRN","description":"fatty acids, total trans","displayName":"Trans Fat","precision":{"code":"APPROXIMATELY","name":"Approximately"},"unitOfMeasure":{"code":"GRM","name":"Gram"}},{"code":"CHOL-","description":"cholesterol; method of determination unknown or variable","displayName":"Cholesterol","percentDailyIntake":11,"quantity":35,"precision":{"code":"APPROXIMATELY","name":"Approximately"},"unitOfMeasure":{"code":"MGM","name":"Milligram"}},{"code":"ENER-","description":"energy; method of determination unknown or variable","displayName":"Calories","quantity":150,"precision":{"code":"APPROXIMATELY","name":"Approximately"},"unitOfMeasure":{"code":"E14","name":"Kilocalorie (international table)"}},{"code":"FASAT","description":"fatty acids, total saturated","displayName":"Saturated Fat","percentDailyIntake":24,"quantity":5,"precision":{"code":"APPROXIMATELY","name":"Approximately"},"unitOfMeasure":{"code":"GRM","name":"Gram"}},{"code":"FE","description":"iron, total","displayName":"Iron","precision":{"code":"APPROXIMATELY","name":"Approximately"},"unitOfMeasure":{"code":"MGM","name":"Milligram"}}],"preparationState":{"code":"UNPREPARED","name":"Unprepared"},"servingsPerPackage":{"description":"8.0","value":8},"nutritionalRating":"52"}]},{"productId":"0001111041554","upc":"0001111041554","productPageURI":"/p/mountain-dairy-2-reduced-fat-milk-gallon/0001111041554?cid=dis.api.tpi_products-api_20240521_b:all_c:p_t:mealforgeai-bbck01wp","aisleLocations":[{"bayNumber":"50","description":"DAIRY","number":"100","numberOfFacings":"4","side":"R","shelfNumber":"1","shelfPositionInBay":"1"},{"bayNumber":"49","description":"DAIRY","number":"100","numberOfFacings":"2","side":"R","shelfNumber":"1","shelfPositionInBay":"1"}],"brand":"Mountain Dairy","categories":["Dairy"],"countryOrigin":"UNITED STATES","description":"Mountain Dairy™ 2% Reduced Fat Milk Gallon","snapEligible":true,"manufacturerDeclarations":["Live Naturally","Kosher","Egg Free","Fish Free","Free from Peanuts","Tree Nuts Free","Soy Free"],"sweeteningMethods":[{"code":"NONE","name":"NONE"}],"allergens":[{"levelOfContainmentName":"Free from","name":"Soybean and its Derivatives"},{"levelOfContainmentName":"Free from","name":"Peanuts and their derivates"},{"levelOfContainmentName":"Free from","name":"Crustaceans and their derivates"},{"levelOfContainmentName":"Free from","name":"Tree Nuts and Their Derivatives"},{"levelOfContainmentName":"Free from","name":"Eggs and their derivates"},{"levelOfContainmentName":"Contains","name":"Milk and its derivates"},{"levelOfContainmentName":"Free from","name":"Fish and their derivates"},{"levelOfContainmentName":"Free from","name":"Wheat and Their Derivatives"}],"allergensDescription":"Contains Milk and its derivates. Free from Wheat and Their Derivatives,Crustaceans and their derivates,Eggs and their derivates,Fish and their derivates,Soybean and its Derivatives,Tree Nuts and Their Derivatives,Peanuts and their derivates.","organicClaimName":"NO","receiptDescription":"MTN DAIRY RF MILK","restrictions":{},"images":[{"perspective":"back","sizes":[{"size":"xlarge","url":"https://www.kroger.com/product/images/xlarge/back/0001111041554"},{"size":"large","url":"https://www.kroger.com/product/images/large/back/0001111041554"},{"size":"medium","url":"https://www.kroger.com/product/images/medium/back/0001111041554"},{"size":"small","url":"https://www.kroger.com/product/images/small/back/0001111041554"},{"size":"thumbnail","url":"https://www.kroger.com/product/images/thumbnail/back/0001111041554"}]},{"perspective":"right","sizes":[{"size":"xlarge","url":"https://www.kroger.com/product/images/xlarge/right/0001111041554"},{"size":"large","url":"https://www.kroger.com/product/images/large/right/0001111041554"},{"size":"medium","url":"https://www.kroger.com/product/images/medium/right/0001111041554"},{"size":"small","url":"https://www.kroger.com/product/images/small/right/0001111041554"},{"size":"thumbnail","url":"https://www.kroger.com/product/images/thumbnail/right/0001111041554"}]},{"perspective":"front","featured":true,"sizes":[{"size":"xlarge","url":"https://www.kroger.com/product/images/xlarge/front/0001111041554"},{"size":"large","url":"https://www.kroger.com/product/images/large/front/0001111041554"},{"size":"medium","url":"https://www.kroger.com/product/images/medium/front/0001111041554"},{"size":"small","url":"https://www.kroger.com/product/images/small/front/0001111041554"},{"size":"thumbnail","url":"https://www.kroger.com/product/images/thumbnail/front/0001111041554"}]},{"perspective":"left","sizes":[{"size":"xlarge","url":"https://www.kroger.com/product/images/xlarge/left/0001111041554"},{"size":"large","url":"https://www.kroger.com/product/images/large/left/0001111041554"},{"size":"medium","url":"https://www.kroger.com/product/images/medium/left/0001111041554"},{"size":"small","url":"https://www.kroger.com/product/images/small/left/0001111041554"},{"size":"thumbnail","url":"https://www.kroger.com/product/images/thumbnail/left/0001111041554"}]}],"items":[{"itemId":"0001111041554","inventory":{"stockLevel":"HIGH"},"favorite":false,"fulfillment":{"curbside":true,"delivery":true,"inStore":true,"shipToHome":false},"price":{"regular":3.39,"expirationDate":{"value":"9999-12-31T00:00:00Z","timezone":"Z"},"effectiveDate":{"value":"2026-11-27T13:33:36.872Z","timezone":"Z"}},"size":"1 gal","soldBy":"UNIT"}],"itemInformation":{"depth":"6.0","height":"10.0","width":"6.0","grossWeight":"8.0 [lb_av]","netWeight":"8.0 [lb_av]"},"temperature":{"indicator":"Refrigerated","heatSensitive":false},"ratingsAndReviews":{"averageOverallRating":0,"totalReviewCount":0},"nutritionInformation":null}],"meta":{"pagination":{"start":0,"limit":5,"total":1000}}}
+{
+  "data": [
+    {
+      "productId": "0001111041769",
+      "upc": "0001111041769",
+      "productPageURI": "/p/smith-s-2-reduced-fat-milk-gallon/0001111041769?cid=dis.api.tpi_products-api_20240521_b:all_c:p_t:mealforgeai-bbck01wp",
+      "aisleLocations": [
+        {
+          "bayNumber": "50",
+          "description": "DAIRY",
+          "number": "100",
+          "numberOfFacings": "4",
+          "side": "R",
+          "shelfNumber": "2",
+          "shelfPositionInBay": "1"
+        },
+        {
+          "bayNumber": "50",
+          "description": "DAIRY",
+          "number": "100",
+          "numberOfFacings": "4",
+          "side": "R",
+          "shelfNumber": "3",
+          "shelfPositionInBay": "1"
+        },
+        {
+          "bayNumber": "49",
+          "description": "DAIRY",
+          "number": "100",
+          "numberOfFacings": "2",
+          "side": "R",
+          "shelfNumber": "2",
+          "shelfPositionInBay": "1"
+        },
+        {
+          "bayNumber": "49",
+          "description": "DAIRY",
+          "number": "100",
+          "numberOfFacings": "2",
+          "side": "R",
+          "shelfNumber": "3",
+          "shelfPositionInBay": "1"
+        }
+      ],
+      "brand": "Smith's",
+      "categories": ["Dairy"],
+      "countryOrigin": "UNITED STATES",
+      "description": "Smith's™ 2% Reduced Fat Milk Gallon",
+      "snapEligible": true,
+      "manufacturerDeclarations": [
+        "Live Naturally",
+        "Kosher",
+        "Egg Free",
+        "Fish Free",
+        "Free from Peanuts",
+        "Tree Nuts Free",
+        "Soy Free"
+      ],
+      "sweeteningMethods": [{ "code": "NONE", "name": "NONE" }],
+      "allergens": [
+        { "levelOfContainmentName": "Free from", "name": "Tree Nuts and Their Derivatives" },
+        { "levelOfContainmentName": "Free from", "name": "Soybean and its Derivatives" },
+        { "levelOfContainmentName": "Free from", "name": "Eggs and their derivates" },
+        { "levelOfContainmentName": "Free from", "name": "Wheat and Their Derivatives" },
+        { "levelOfContainmentName": "Free from", "name": "Fish and their derivates" },
+        { "levelOfContainmentName": "Free from", "name": "Peanuts and their derivates" },
+        { "levelOfContainmentName": "Free from", "name": "Crustaceans and their derivates" },
+        { "levelOfContainmentName": "Contains", "name": "Milk and its derivates" }
+      ],
+      "allergensDescription": "Contains Milk and its derivates. Free from Crustaceans and their derivates,Wheat and Their Derivatives,Eggs and their derivates,Fish and their derivates,Soybean and its Derivatives,Tree Nuts and Their Derivatives,Peanuts and their derivates.",
+      "organicClaimName": "NO",
+      "receiptDescription": "SMITH RF MILK",
+      "restrictions": {},
+      "warnings": "KEEP REFRIGERATED",
+      "images": [
+        {
+          "perspective": "right",
+          "sizes": [
+            {
+              "size": "xlarge",
+              "url": "https://www.kroger.com/product/images/xlarge/right/0001111041769"
+            },
+            {
+              "size": "large",
+              "url": "https://www.kroger.com/product/images/large/right/0001111041769"
+            },
+            {
+              "size": "medium",
+              "url": "https://www.kroger.com/product/images/medium/right/0001111041769"
+            },
+            {
+              "size": "small",
+              "url": "https://www.kroger.com/product/images/small/right/0001111041769"
+            },
+            {
+              "size": "thumbnail",
+              "url": "https://www.kroger.com/product/images/thumbnail/right/0001111041769"
+            }
+          ]
+        },
+        {
+          "perspective": "back",
+          "sizes": [
+            {
+              "size": "xlarge",
+              "url": "https://www.kroger.com/product/images/xlarge/back/0001111041769"
+            },
+            {
+              "size": "large",
+              "url": "https://www.kroger.com/product/images/large/back/0001111041769"
+            },
+            {
+              "size": "medium",
+              "url": "https://www.kroger.com/product/images/medium/back/0001111041769"
+            },
+            {
+              "size": "small",
+              "url": "https://www.kroger.com/product/images/small/back/0001111041769"
+            },
+            {
+              "size": "thumbnail",
+              "url": "https://www.kroger.com/product/images/thumbnail/back/0001111041769"
+            }
+          ]
+        },
+        {
+          "perspective": "front",
+          "featured": true,
+          "sizes": [
+            {
+              "size": "xlarge",
+              "url": "https://www.kroger.com/product/images/xlarge/front/0001111041769"
+            },
+            {
+              "size": "large",
+              "url": "https://www.kroger.com/product/images/large/front/0001111041769"
+            },
+            {
+              "size": "medium",
+              "url": "https://www.kroger.com/product/images/medium/front/0001111041769"
+            },
+            {
+              "size": "small",
+              "url": "https://www.kroger.com/product/images/small/front/0001111041769"
+            },
+            {
+              "size": "thumbnail",
+              "url": "https://www.kroger.com/product/images/thumbnail/front/0001111041769"
+            }
+          ]
+        },
+        {
+          "perspective": "left",
+          "sizes": [
+            {
+              "size": "xlarge",
+              "url": "https://www.kroger.com/product/images/xlarge/left/0001111041769"
+            },
+            {
+              "size": "large",
+              "url": "https://www.kroger.com/product/images/large/left/0001111041769"
+            },
+            {
+              "size": "medium",
+              "url": "https://www.kroger.com/product/images/medium/left/0001111041769"
+            },
+            {
+              "size": "small",
+              "url": "https://www.kroger.com/product/images/small/left/0001111041769"
+            },
+            {
+              "size": "thumbnail",
+              "url": "https://www.kroger.com/product/images/thumbnail/left/0001111041769"
+            }
+          ]
+        }
+      ],
+      "items": [
+        {
+          "itemId": "0001111041769",
+          "inventory": { "stockLevel": "HIGH" },
+          "favorite": false,
+          "fulfillment": {
+            "curbside": true,
+            "delivery": true,
+            "inStore": true,
+            "shipToHome": false
+          },
+          "price": {
+            "regular": 3.69,
+            "expirationDate": { "value": "9999-12-31T00:00:00Z", "timezone": "Z" },
+            "effectiveDate": { "value": "2026-11-27T13:33:41.499Z", "timezone": "Z" }
+          },
+          "size": "1 gal",
+          "soldBy": "UNIT"
+        }
+      ],
+      "itemInformation": {
+        "depth": "6.12",
+        "height": "9.89",
+        "width": "6.07",
+        "grossWeight": "8.75 [lb_av]",
+        "netWeight": "8.62 [lb_av]"
+      },
+      "temperature": { "indicator": "Refrigerated", "heatSensitive": false },
+      "ratingsAndReviews": { "averageOverallRating": 3.25, "totalReviewCount": 4 },
+      "nutritionInformation": [
+        {
+          "ingredientStatement": "Milk, Skim Milk, Vitamin A Palmitate, Vitamin D3.",
+          "servingSize": {
+            "quantity": 8,
+            "unitOfMeasure": { "abbreviation": "fl oz", "code": "OZA", "name": "Fluid ounce (US)" }
+          },
+          "nutrients": [
+            {
+              "code": "CA",
+              "description": "calcium",
+              "displayName": "Calcium",
+              "percentDailyIntake": 25,
+              "precision": {},
+              "unitOfMeasure": {}
+            },
+            {
+              "code": "PRO-",
+              "description": "protein, total; method of determination unknown or variable",
+              "displayName": "Protein",
+              "quantity": 8,
+              "precision": {},
+              "unitOfMeasure": { "code": "GRM", "name": "Gram" }
+            },
+            {
+              "code": "SUGAD",
+              "description": "sugar, added",
+              "displayName": "Added Sugar",
+              "precision": {},
+              "unitOfMeasure": { "code": "GRM", "name": "Gram" }
+            },
+            {
+              "code": "FASAT",
+              "description": "fatty acids, total saturated",
+              "displayName": "Saturated Fat",
+              "percentDailyIntake": 15,
+              "quantity": 3,
+              "precision": {},
+              "unitOfMeasure": { "code": "GRM", "name": "Gram" }
+            },
+            {
+              "code": "CHOL-",
+              "description": "cholesterol; method of determination unknown or variable",
+              "displayName": "Cholesterol",
+              "percentDailyIntake": 7,
+              "quantity": 20,
+              "precision": {},
+              "unitOfMeasure": { "code": "MGM", "name": "Milligram" }
+            },
+            {
+              "code": "FATRN",
+              "description": "fatty acids, total trans",
+              "displayName": "Trans Fat",
+              "precision": {},
+              "unitOfMeasure": { "code": "GRM", "name": "Gram" }
+            },
+            {
+              "code": "FIBTSW",
+              "description": "fibre, total dietary; Wenlock modification",
+              "displayName": "Dietary Fiber",
+              "precision": {},
+              "unitOfMeasure": { "code": "GRM", "name": "Gram" }
+            },
+            {
+              "code": "K",
+              "description": "potassium",
+              "displayName": "Potassium",
+              "percentDailyIntake": 8,
+              "precision": {},
+              "unitOfMeasure": {}
+            },
+            {
+              "code": "ENER-",
+              "description": "energy; method of determination unknown or variable",
+              "displayName": "Calories",
+              "quantity": 120,
+              "precision": {},
+              "unitOfMeasure": { "code": "E14", "name": "Kilocalorie (international table)" }
+            },
+            {
+              "code": "NA",
+              "description": "sodium",
+              "displayName": "Sodium",
+              "percentDailyIntake": 4,
+              "quantity": 105,
+              "precision": {},
+              "unitOfMeasure": { "code": "MGM", "name": "Milligram" }
+            },
+            {
+              "code": "FAT",
+              "description": "fat, total",
+              "displayName": "Total Fat",
+              "percentDailyIntake": 6,
+              "quantity": 5,
+              "precision": {},
+              "unitOfMeasure": { "code": "GRM", "name": "Gram" }
+            },
+            {
+              "code": "VITA",
+              "description": "vitamin A; calculated by summation of the vitamin A activities of retinol and the active carotenoids",
+              "displayName": "Vitamin A",
+              "percentDailyIntake": 15,
+              "precision": {},
+              "unitOfMeasure": {}
+            },
+            {
+              "code": "SUGAR",
+              "description": "sugars, total",
+              "displayName": "Sugar",
+              "quantity": 12,
+              "precision": {},
+              "unitOfMeasure": { "code": "GRM", "name": "Gram" }
+            },
+            {
+              "code": "VITD",
+              "description": "vitamin D; calculated by summation of ergocalciferol and cholecalciferol",
+              "displayName": "Vitamin D",
+              "percentDailyIntake": 10,
+              "precision": {},
+              "unitOfMeasure": {}
+            },
+            {
+              "code": "CHO-",
+              "description": "carbohydrate, total; method of determination unknown or variable",
+              "displayName": "Total Carbohydrate",
+              "percentDailyIntake": 4,
+              "quantity": 12,
+              "precision": {},
+              "unitOfMeasure": { "code": "GRM", "name": "Gram" }
+            }
+          ],
+          "preparationState": { "code": "UNPREPARED", "name": "Unprepared" },
+          "servingsPerPackage": { "description": "16.0 Approximately", "value": 16 },
+          "nutritionalRating": "55"
+        }
+      ]
+    },
+    {
+      "productId": "0001111040138",
+      "upc": "0001111040138",
+      "productPageURI": "/p/smith-s-vitamin-d-whole-milk-gallon/0001111040138?cid=dis.api.tpi_products-api_20240521_b:all_c:p_t:mealforgeai-bbck01wp",
+      "aisleLocations": [
+        {
+          "bayNumber": "48",
+          "description": "DAIRY",
+          "number": "100",
+          "numberOfFacings": "4",
+          "side": "R",
+          "shelfNumber": "2",
+          "shelfPositionInBay": "1"
+        },
+        {
+          "bayNumber": "48",
+          "description": "DAIRY",
+          "number": "100",
+          "numberOfFacings": "4",
+          "side": "R",
+          "shelfNumber": "3",
+          "shelfPositionInBay": "1"
+        },
+        {
+          "bayNumber": "49",
+          "description": "DAIRY",
+          "number": "100",
+          "numberOfFacings": "2",
+          "side": "R",
+          "shelfNumber": "2",
+          "shelfPositionInBay": "2"
+        },
+        {
+          "bayNumber": "49",
+          "description": "DAIRY",
+          "number": "100",
+          "numberOfFacings": "2",
+          "side": "R",
+          "shelfNumber": "3",
+          "shelfPositionInBay": "2"
+        }
+      ],
+      "brand": "Smith's",
+      "categories": ["Dairy"],
+      "countryOrigin": "UNITED STATES",
+      "description": "Smith's™ Vitamin D Whole Milk Gallon",
+      "snapEligible": true,
+      "manufacturerDeclarations": [
+        "Live Naturally",
+        "Kosher",
+        "Egg Free",
+        "Fish Free",
+        "Free from Peanuts",
+        "Tree Nuts Free",
+        "Soy Free"
+      ],
+      "sweeteningMethods": [{ "code": "NONE", "name": "NONE" }],
+      "allergens": [
+        { "levelOfContainmentName": "Free from", "name": "Eggs and their derivates" },
+        { "levelOfContainmentName": "Free from", "name": "Soybean and its Derivatives" },
+        { "levelOfContainmentName": "Free from", "name": "Peanuts and their derivates" },
+        { "levelOfContainmentName": "Free from", "name": "Wheat and Their Derivatives" },
+        { "levelOfContainmentName": "Free from", "name": "Fish and their derivates" },
+        { "levelOfContainmentName": "Contains", "name": "Milk and its derivates" },
+        { "levelOfContainmentName": "Free from", "name": "Tree Nuts and Their Derivatives" },
+        { "levelOfContainmentName": "Free from", "name": "Crustaceans and their derivates" }
+      ],
+      "allergensDescription": "Contains Milk and its derivates. Free from Crustaceans and their derivates,Wheat and Their Derivatives,Eggs and their derivates,Fish and their derivates,Soybean and its Derivatives,Tree Nuts and Their Derivatives,Peanuts and their derivates.",
+      "organicClaimName": "NO",
+      "receiptDescription": "SMITH MILK",
+      "restrictions": {},
+      "warnings": "KEEP REFRIGERATED",
+      "images": [
+        {
+          "perspective": "right",
+          "sizes": [
+            {
+              "size": "xlarge",
+              "url": "https://www.kroger.com/product/images/xlarge/right/0001111040138"
+            },
+            {
+              "size": "large",
+              "url": "https://www.kroger.com/product/images/large/right/0001111040138"
+            },
+            {
+              "size": "medium",
+              "url": "https://www.kroger.com/product/images/medium/right/0001111040138"
+            },
+            {
+              "size": "small",
+              "url": "https://www.kroger.com/product/images/small/right/0001111040138"
+            },
+            {
+              "size": "thumbnail",
+              "url": "https://www.kroger.com/product/images/thumbnail/right/0001111040138"
+            }
+          ]
+        },
+        {
+          "perspective": "back",
+          "sizes": [
+            {
+              "size": "xlarge",
+              "url": "https://www.kroger.com/product/images/xlarge/back/0001111040138"
+            },
+            {
+              "size": "large",
+              "url": "https://www.kroger.com/product/images/large/back/0001111040138"
+            },
+            {
+              "size": "medium",
+              "url": "https://www.kroger.com/product/images/medium/back/0001111040138"
+            },
+            {
+              "size": "small",
+              "url": "https://www.kroger.com/product/images/small/back/0001111040138"
+            },
+            {
+              "size": "thumbnail",
+              "url": "https://www.kroger.com/product/images/thumbnail/back/0001111040138"
+            }
+          ]
+        },
+        {
+          "perspective": "front",
+          "featured": true,
+          "sizes": [
+            {
+              "size": "xlarge",
+              "url": "https://www.kroger.com/product/images/xlarge/front/0001111040138"
+            },
+            {
+              "size": "large",
+              "url": "https://www.kroger.com/product/images/large/front/0001111040138"
+            },
+            {
+              "size": "medium",
+              "url": "https://www.kroger.com/product/images/medium/front/0001111040138"
+            },
+            {
+              "size": "small",
+              "url": "https://www.kroger.com/product/images/small/front/0001111040138"
+            },
+            {
+              "size": "thumbnail",
+              "url": "https://www.kroger.com/product/images/thumbnail/front/0001111040138"
+            }
+          ]
+        },
+        {
+          "perspective": "left",
+          "sizes": [
+            {
+              "size": "xlarge",
+              "url": "https://www.kroger.com/product/images/xlarge/left/0001111040138"
+            },
+            {
+              "size": "large",
+              "url": "https://www.kroger.com/product/images/large/left/0001111040138"
+            },
+            {
+              "size": "medium",
+              "url": "https://www.kroger.com/product/images/medium/left/0001111040138"
+            },
+            {
+              "size": "small",
+              "url": "https://www.kroger.com/product/images/small/left/0001111040138"
+            },
+            {
+              "size": "thumbnail",
+              "url": "https://www.kroger.com/product/images/thumbnail/left/0001111040138"
+            }
+          ]
+        }
+      ],
+      "items": [
+        {
+          "itemId": "0001111040138",
+          "inventory": { "stockLevel": "HIGH" },
+          "favorite": false,
+          "fulfillment": {
+            "curbside": true,
+            "delivery": true,
+            "inStore": true,
+            "shipToHome": false
+          },
+          "price": {
+            "regular": 3.69,
+            "expirationDate": { "value": "9999-12-31T00:00:00Z", "timezone": "Z" },
+            "effectiveDate": { "value": "2026-11-27T13:33:37.748Z", "timezone": "Z" }
+          },
+          "size": "1 gal",
+          "soldBy": "UNIT"
+        }
+      ],
+      "itemInformation": {
+        "depth": "6.12",
+        "height": "9.89",
+        "width": "6.07",
+        "grossWeight": "8.72 [lb_av]",
+        "netWeight": "8.6 [lb_av]"
+      },
+      "temperature": { "indicator": "Refrigerated", "heatSensitive": false },
+      "ratingsAndReviews": { "averageOverallRating": 5, "totalReviewCount": 1 },
+      "nutritionInformation": [
+        {
+          "ingredientStatement": "Milk, Vitamin D3.",
+          "servingSize": {
+            "quantity": 8,
+            "unitOfMeasure": { "abbreviation": "fl oz", "code": "OZA", "name": "Fluid ounce (US)" }
+          },
+          "nutrients": [
+            {
+              "code": "FAT",
+              "description": "fat, total",
+              "displayName": "Total Fat",
+              "percentDailyIntake": 10,
+              "quantity": 8,
+              "precision": {},
+              "unitOfMeasure": { "code": "GRM", "name": "Gram" }
+            },
+            {
+              "code": "FATRN",
+              "description": "fatty acids, total trans",
+              "displayName": "Trans Fat",
+              "precision": {},
+              "unitOfMeasure": { "code": "GRM", "name": "Gram" }
+            },
+            {
+              "code": "ENER-",
+              "description": "energy; method of determination unknown or variable",
+              "displayName": "Calories",
+              "quantity": 150,
+              "precision": {},
+              "unitOfMeasure": { "code": "E14", "name": "Kilocalorie (international table)" }
+            },
+            {
+              "code": "SUGAD",
+              "description": "sugar, added",
+              "displayName": "Added Sugar",
+              "precision": {},
+              "unitOfMeasure": { "code": "GRM", "name": "Gram" }
+            },
+            {
+              "code": "CHO-",
+              "description": "carbohydrate, total; method of determination unknown or variable",
+              "displayName": "Total Carbohydrate",
+              "percentDailyIntake": 4,
+              "quantity": 12,
+              "precision": {},
+              "unitOfMeasure": { "code": "GRM", "name": "Gram" }
+            },
+            {
+              "code": "NA",
+              "description": "sodium",
+              "displayName": "Sodium",
+              "percentDailyIntake": 4,
+              "quantity": 105,
+              "precision": {},
+              "unitOfMeasure": { "code": "MGM", "name": "Milligram" }
+            },
+            {
+              "code": "FIBTSW",
+              "description": "fibre, total dietary; Wenlock modification",
+              "displayName": "Dietary Fiber",
+              "precision": {},
+              "unitOfMeasure": { "code": "GRM", "name": "Gram" }
+            },
+            {
+              "code": "CA",
+              "description": "calcium",
+              "displayName": "Calcium",
+              "percentDailyIntake": 20,
+              "precision": {},
+              "unitOfMeasure": {}
+            },
+            {
+              "code": "VITD",
+              "description": "vitamin D; calculated by summation of ergocalciferol and cholecalciferol",
+              "displayName": "Vitamin D",
+              "percentDailyIntake": 10,
+              "precision": {},
+              "unitOfMeasure": {}
+            },
+            {
+              "code": "CHOL-",
+              "description": "cholesterol; method of determination unknown or variable",
+              "displayName": "Cholesterol",
+              "percentDailyIntake": 11,
+              "quantity": 35,
+              "precision": {},
+              "unitOfMeasure": { "code": "MGM", "name": "Milligram" }
+            },
+            {
+              "code": "SUGAR",
+              "description": "sugars, total",
+              "displayName": "Sugar",
+              "quantity": 12,
+              "precision": {},
+              "unitOfMeasure": { "code": "GRM", "name": "Gram" }
+            },
+            {
+              "code": "PRO-",
+              "description": "protein, total; method of determination unknown or variable",
+              "displayName": "Protein",
+              "quantity": 8,
+              "precision": {},
+              "unitOfMeasure": { "code": "GRM", "name": "Gram" }
+            },
+            {
+              "code": "FASAT",
+              "description": "fatty acids, total saturated",
+              "displayName": "Saturated Fat",
+              "percentDailyIntake": 24,
+              "quantity": 5,
+              "precision": {},
+              "unitOfMeasure": { "code": "GRM", "name": "Gram" }
+            },
+            {
+              "code": "K",
+              "description": "potassium",
+              "displayName": "Potassium",
+              "percentDailyIntake": 8,
+              "precision": {},
+              "unitOfMeasure": {}
+            }
+          ],
+          "preparationState": { "code": "UNPREPARED", "name": "Unprepared" },
+          "servingsPerPackage": { "description": "16.0 Approximately", "value": 16 },
+          "nutritionalRating": "50"
+        }
+      ]
+    },
+    {
+      "productId": "0001111041768",
+      "upc": "0001111041768",
+      "productPageURI": "/p/smith-s-2-reduced-fat-milk-half-gallon/0001111041768?cid=dis.api.tpi_products-api_20240521_b:all_c:p_t:mealforgeai-bbck01wp",
+      "aisleLocations": [
+        {
+          "bayNumber": "50",
+          "description": "DAIRY",
+          "number": "100",
+          "numberOfFacings": "6",
+          "side": "R",
+          "shelfNumber": "4",
+          "shelfPositionInBay": "1"
+        },
+        {
+          "bayNumber": "49",
+          "description": "DAIRY",
+          "number": "100",
+          "numberOfFacings": "3",
+          "side": "R",
+          "shelfNumber": "4",
+          "shelfPositionInBay": "1"
+        },
+        {
+          "bayNumber": "49",
+          "description": "DAIRY",
+          "number": "100",
+          "numberOfFacings": "3",
+          "side": "R",
+          "shelfNumber": "6",
+          "shelfPositionInBay": "1"
+        }
+      ],
+      "brand": "Smith's",
+      "categories": ["Dairy"],
+      "countryOrigin": "UNITED STATES",
+      "description": "Smith's™ 2% Reduced Fat Milk Half Gallon",
+      "snapEligible": true,
+      "manufacturerDeclarations": ["Live Naturally", "Kosher"],
+      "sweeteningMethods": [{ "code": "NONE", "name": "NONE" }],
+      "allergens": [{ "levelOfContainmentName": "Contains", "name": "Milk and its derivates" }],
+      "allergensDescription": "Contains Milk and its derivates.",
+      "organicClaimName": "NO",
+      "receiptDescription": "SMITH RF MILK",
+      "restrictions": {},
+      "warnings": "KEEP REFRIGERATED",
+      "images": [
+        {
+          "perspective": "back",
+          "sizes": [
+            {
+              "size": "xlarge",
+              "url": "https://www.kroger.com/product/images/xlarge/back/0001111041768"
+            },
+            {
+              "size": "large",
+              "url": "https://www.kroger.com/product/images/large/back/0001111041768"
+            },
+            {
+              "size": "medium",
+              "url": "https://www.kroger.com/product/images/medium/back/0001111041768"
+            },
+            {
+              "size": "small",
+              "url": "https://www.kroger.com/product/images/small/back/0001111041768"
+            },
+            {
+              "size": "thumbnail",
+              "url": "https://www.kroger.com/product/images/thumbnail/back/0001111041768"
+            }
+          ]
+        },
+        {
+          "perspective": "right",
+          "sizes": [
+            {
+              "size": "xlarge",
+              "url": "https://www.kroger.com/product/images/xlarge/right/0001111041768"
+            },
+            {
+              "size": "large",
+              "url": "https://www.kroger.com/product/images/large/right/0001111041768"
+            },
+            {
+              "size": "medium",
+              "url": "https://www.kroger.com/product/images/medium/right/0001111041768"
+            },
+            {
+              "size": "small",
+              "url": "https://www.kroger.com/product/images/small/right/0001111041768"
+            },
+            {
+              "size": "thumbnail",
+              "url": "https://www.kroger.com/product/images/thumbnail/right/0001111041768"
+            }
+          ]
+        },
+        {
+          "perspective": "front",
+          "featured": true,
+          "sizes": [
+            {
+              "size": "xlarge",
+              "url": "https://www.kroger.com/product/images/xlarge/front/0001111041768"
+            },
+            {
+              "size": "large",
+              "url": "https://www.kroger.com/product/images/large/front/0001111041768"
+            },
+            {
+              "size": "medium",
+              "url": "https://www.kroger.com/product/images/medium/front/0001111041768"
+            },
+            {
+              "size": "small",
+              "url": "https://www.kroger.com/product/images/small/front/0001111041768"
+            },
+            {
+              "size": "thumbnail",
+              "url": "https://www.kroger.com/product/images/thumbnail/front/0001111041768"
+            }
+          ]
+        },
+        {
+          "perspective": "left",
+          "sizes": [
+            {
+              "size": "xlarge",
+              "url": "https://www.kroger.com/product/images/xlarge/left/0001111041768"
+            },
+            {
+              "size": "large",
+              "url": "https://www.kroger.com/product/images/large/left/0001111041768"
+            },
+            {
+              "size": "medium",
+              "url": "https://www.kroger.com/product/images/medium/left/0001111041768"
+            },
+            {
+              "size": "small",
+              "url": "https://www.kroger.com/product/images/small/left/0001111041768"
+            },
+            {
+              "size": "thumbnail",
+              "url": "https://www.kroger.com/product/images/thumbnail/left/0001111041768"
+            }
+          ]
+        }
+      ],
+      "items": [
+        {
+          "itemId": "0001111041768",
+          "inventory": { "stockLevel": "TEMPORARILY_OUT_OF_STOCK" },
+          "favorite": false,
+          "fulfillment": {
+            "curbside": true,
+            "delivery": true,
+            "inStore": true,
+            "shipToHome": false
+          },
+          "price": {
+            "regular": 2.39,
+            "expirationDate": { "value": "9999-12-31T00:00:00Z", "timezone": "Z" },
+            "effectiveDate": { "value": "2026-11-27T13:33:53.803Z", "timezone": "Z" }
+          },
+          "size": "1/2 gal",
+          "soldBy": "UNIT"
+        }
+      ],
+      "itemInformation": {
+        "depth": "4.0",
+        "height": "9.89",
+        "width": "4.0",
+        "grossWeight": "4.41 [lb_av]",
+        "netWeight": "4.31 [lb_av]"
+      },
+      "temperature": { "indicator": "Refrigerated", "heatSensitive": false },
+      "ratingsAndReviews": { "averageOverallRating": 3.14, "totalReviewCount": 7 },
+      "nutritionInformation": [
+        {
+          "ingredientStatement": "Milk, Skim Milk, Vitamin A Palmitate, Vitamin D3.",
+          "servingSize": {
+            "quantity": 8,
+            "unitOfMeasure": { "abbreviation": "fl oz", "code": "OZA", "name": "Fluid ounce (US)" }
+          },
+          "nutrients": [
+            {
+              "code": "VITA",
+              "description": "vitamin A; calculated by summation of the vitamin A activities of retinol and the active carotenoids",
+              "displayName": "Vitamin A",
+              "percentDailyIntake": 15,
+              "quantity": 150,
+              "precision": { "code": "APPROXIMATELY", "name": "Approximately" },
+              "unitOfMeasure": { "code": "MC", "name": "Microgram" }
+            },
+            {
+              "code": "VITD",
+              "description": "vitamin D; calculated by summation of ergocalciferol and cholecalciferol",
+              "displayName": "Vitamin D",
+              "percentDailyIntake": 10,
+              "quantity": 2.5,
+              "precision": { "code": "APPROXIMATELY", "name": "Approximately" },
+              "unitOfMeasure": { "code": "MC", "name": "Microgram" }
+            },
+            {
+              "code": "CHOL-",
+              "description": "cholesterol; method of determination unknown or variable",
+              "displayName": "Cholesterol",
+              "percentDailyIntake": 7,
+              "quantity": 20,
+              "precision": { "code": "APPROXIMATELY", "name": "Approximately" },
+              "unitOfMeasure": { "code": "MGM", "name": "Milligram" }
+            },
+            {
+              "code": "FIBTSW",
+              "description": "fibre, total dietary; Wenlock modification",
+              "displayName": "Dietary Fiber",
+              "precision": { "code": "APPROXIMATELY", "name": "Approximately" },
+              "unitOfMeasure": { "code": "GRM", "name": "Gram" }
+            },
+            {
+              "code": "SUGAR",
+              "description": "sugars, total",
+              "displayName": "Sugar",
+              "quantity": 12,
+              "precision": { "code": "APPROXIMATELY", "name": "Approximately" },
+              "unitOfMeasure": { "code": "GRM", "name": "Gram" }
+            },
+            {
+              "code": "ENER-",
+              "description": "energy; method of determination unknown or variable",
+              "displayName": "Calories",
+              "quantity": 120,
+              "precision": { "code": "APPROXIMATELY", "name": "Approximately" },
+              "unitOfMeasure": { "code": "E14", "name": "Kilocalorie (international table)" }
+            },
+            {
+              "code": "FASAT",
+              "description": "fatty acids, total saturated",
+              "displayName": "Saturated Fat",
+              "percentDailyIntake": 15,
+              "quantity": 3,
+              "precision": { "code": "APPROXIMATELY", "name": "Approximately" },
+              "unitOfMeasure": { "code": "GRM", "name": "Gram" }
+            },
+            {
+              "code": "CA",
+              "description": "calcium",
+              "displayName": "Calcium",
+              "percentDailyIntake": 25,
+              "quantity": 290,
+              "precision": { "code": "APPROXIMATELY", "name": "Approximately" },
+              "unitOfMeasure": { "code": "MGM", "name": "Milligram" }
+            },
+            {
+              "code": "K",
+              "description": "potassium",
+              "displayName": "Potassium",
+              "percentDailyIntake": 8,
+              "quantity": 380,
+              "precision": { "code": "APPROXIMATELY", "name": "Approximately" },
+              "unitOfMeasure": { "code": "MGM", "name": "Milligram" }
+            },
+            {
+              "code": "PRO-",
+              "description": "protein, total; method of determination unknown or variable",
+              "displayName": "Protein",
+              "quantity": 8,
+              "precision": { "code": "APPROXIMATELY", "name": "Approximately" },
+              "unitOfMeasure": { "code": "GRM", "name": "Gram" }
+            },
+            {
+              "code": "CHO-",
+              "description": "carbohydrate, total; method of determination unknown or variable",
+              "displayName": "Total Carbohydrate",
+              "percentDailyIntake": 4,
+              "quantity": 12,
+              "precision": { "code": "APPROXIMATELY", "name": "Approximately" },
+              "unitOfMeasure": { "code": "GRM", "name": "Gram" }
+            },
+            {
+              "code": "SUGAD",
+              "description": "sugar, added",
+              "displayName": "Added Sugar",
+              "precision": { "code": "APPROXIMATELY", "name": "Approximately" },
+              "unitOfMeasure": { "code": "GRM", "name": "Gram" }
+            },
+            {
+              "code": "FAT",
+              "description": "fat, total",
+              "displayName": "Total Fat",
+              "percentDailyIntake": 6,
+              "quantity": 5,
+              "precision": { "code": "APPROXIMATELY", "name": "Approximately" },
+              "unitOfMeasure": { "code": "GRM", "name": "Gram" }
+            },
+            {
+              "code": "NA",
+              "description": "sodium",
+              "displayName": "Sodium",
+              "percentDailyIntake": 4,
+              "quantity": 105,
+              "precision": { "code": "APPROXIMATELY", "name": "Approximately" },
+              "unitOfMeasure": { "code": "MGM", "name": "Milligram" }
+            },
+            {
+              "code": "FE",
+              "description": "iron, total",
+              "displayName": "Iron",
+              "precision": { "code": "APPROXIMATELY", "name": "Approximately" },
+              "unitOfMeasure": { "code": "MGM", "name": "Milligram" }
+            },
+            {
+              "code": "FATRN",
+              "description": "fatty acids, total trans",
+              "displayName": "Trans Fat",
+              "precision": { "code": "APPROXIMATELY", "name": "Approximately" },
+              "unitOfMeasure": { "code": "GRM", "name": "Gram" }
+            }
+          ],
+          "preparationState": { "code": "UNPREPARED", "name": "Unprepared" },
+          "servingsPerPackage": { "description": "8.0", "value": 8 },
+          "nutritionalRating": "56"
+        }
+      ]
+    },
+    {
+      "productId": "0001111040139",
+      "upc": "0001111040139",
+      "productPageURI": "/p/smith-s-vitamin-d-whole-milk-half-gallon/0001111040139?cid=dis.api.tpi_products-api_20240521_b:all_c:p_t:mealforgeai-bbck01wp",
+      "aisleLocations": [
+        {
+          "bayNumber": "48",
+          "description": "DAIRY",
+          "number": "100",
+          "numberOfFacings": "6",
+          "side": "R",
+          "shelfNumber": "4",
+          "shelfPositionInBay": "1"
+        },
+        {
+          "bayNumber": "48",
+          "description": "DAIRY",
+          "number": "100",
+          "numberOfFacings": "6",
+          "side": "R",
+          "shelfNumber": "6",
+          "shelfPositionInBay": "1"
+        },
+        {
+          "bayNumber": "49",
+          "description": "DAIRY",
+          "number": "100",
+          "numberOfFacings": "3",
+          "side": "R",
+          "shelfNumber": "4",
+          "shelfPositionInBay": "2"
+        },
+        {
+          "bayNumber": "49",
+          "description": "DAIRY",
+          "number": "100",
+          "numberOfFacings": "3",
+          "side": "R",
+          "shelfNumber": "6",
+          "shelfPositionInBay": "2"
+        }
+      ],
+      "brand": "Smith's",
+      "categories": ["Dairy"],
+      "countryOrigin": "UNITED STATES",
+      "description": "Smith's™ Vitamin D Whole Milk Half Gallon",
+      "snapEligible": true,
+      "manufacturerDeclarations": [
+        "Live Naturally",
+        "Kosher",
+        "Egg Free",
+        "Fish Free",
+        "Free from Peanuts",
+        "Tree Nuts Free",
+        "Soy Free"
+      ],
+      "sweeteningMethods": [{ "code": "NONE", "name": "NONE" }],
+      "allergens": [
+        { "levelOfContainmentName": "Free from", "name": "Soybean and its Derivatives" },
+        { "levelOfContainmentName": "Contains", "name": "Milk and its derivates" },
+        { "levelOfContainmentName": "Free from", "name": "Fish and their derivates" },
+        { "levelOfContainmentName": "Free from", "name": "Crustaceans and their derivates" },
+        { "levelOfContainmentName": "Free from", "name": "Peanuts and their derivates" },
+        { "levelOfContainmentName": "Free from", "name": "Tree Nuts and Their Derivatives" },
+        { "levelOfContainmentName": "Free from", "name": "Eggs and their derivates" },
+        { "levelOfContainmentName": "Free from", "name": "Wheat and Their Derivatives" }
+      ],
+      "allergensDescription": "Contains Milk and its derivates. Free from Wheat and Their Derivatives,Crustaceans and their derivates,Eggs and their derivates,Fish and their derivates,Soybean and its Derivatives,Tree Nuts and Their Derivatives,Peanuts and their derivates.",
+      "organicClaimName": "NO",
+      "receiptDescription": "SMITH MILK",
+      "restrictions": {},
+      "images": [
+        {
+          "perspective": "back",
+          "sizes": [
+            {
+              "size": "xlarge",
+              "url": "https://www.kroger.com/product/images/xlarge/back/0001111040139"
+            },
+            {
+              "size": "large",
+              "url": "https://www.kroger.com/product/images/large/back/0001111040139"
+            },
+            {
+              "size": "medium",
+              "url": "https://www.kroger.com/product/images/medium/back/0001111040139"
+            },
+            {
+              "size": "small",
+              "url": "https://www.kroger.com/product/images/small/back/0001111040139"
+            },
+            {
+              "size": "thumbnail",
+              "url": "https://www.kroger.com/product/images/thumbnail/back/0001111040139"
+            }
+          ]
+        },
+        {
+          "perspective": "front",
+          "featured": true,
+          "sizes": [
+            {
+              "size": "xlarge",
+              "url": "https://www.kroger.com/product/images/xlarge/front/0001111040139"
+            },
+            {
+              "size": "large",
+              "url": "https://www.kroger.com/product/images/large/front/0001111040139"
+            },
+            {
+              "size": "medium",
+              "url": "https://www.kroger.com/product/images/medium/front/0001111040139"
+            },
+            {
+              "size": "small",
+              "url": "https://www.kroger.com/product/images/small/front/0001111040139"
+            },
+            {
+              "size": "thumbnail",
+              "url": "https://www.kroger.com/product/images/thumbnail/front/0001111040139"
+            }
+          ]
+        },
+        {
+          "perspective": "right",
+          "sizes": [
+            {
+              "size": "xlarge",
+              "url": "https://www.kroger.com/product/images/xlarge/right/0001111040139"
+            },
+            {
+              "size": "large",
+              "url": "https://www.kroger.com/product/images/large/right/0001111040139"
+            },
+            {
+              "size": "medium",
+              "url": "https://www.kroger.com/product/images/medium/right/0001111040139"
+            },
+            {
+              "size": "small",
+              "url": "https://www.kroger.com/product/images/small/right/0001111040139"
+            },
+            {
+              "size": "thumbnail",
+              "url": "https://www.kroger.com/product/images/thumbnail/right/0001111040139"
+            }
+          ]
+        },
+        {
+          "perspective": "left",
+          "sizes": [
+            {
+              "size": "xlarge",
+              "url": "https://www.kroger.com/product/images/xlarge/left/0001111040139"
+            },
+            {
+              "size": "large",
+              "url": "https://www.kroger.com/product/images/large/left/0001111040139"
+            },
+            {
+              "size": "medium",
+              "url": "https://www.kroger.com/product/images/medium/left/0001111040139"
+            },
+            {
+              "size": "small",
+              "url": "https://www.kroger.com/product/images/small/left/0001111040139"
+            },
+            {
+              "size": "thumbnail",
+              "url": "https://www.kroger.com/product/images/thumbnail/left/0001111040139"
+            }
+          ]
+        }
+      ],
+      "items": [
+        {
+          "itemId": "0001111040139",
+          "inventory": { "stockLevel": "HIGH" },
+          "favorite": false,
+          "fulfillment": {
+            "curbside": true,
+            "delivery": true,
+            "inStore": true,
+            "shipToHome": false
+          },
+          "price": {
+            "regular": 2.39,
+            "expirationDate": { "value": "9999-12-31T00:00:00Z", "timezone": "Z" },
+            "effectiveDate": { "value": "2026-11-27T13:33:41.053Z", "timezone": "Z" }
+          },
+          "size": "1/2 gal",
+          "soldBy": "UNIT"
+        }
+      ],
+      "itemInformation": {
+        "depth": "4.0",
+        "height": "9.89",
+        "width": "4.0",
+        "grossWeight": "4.1 [lb_av]",
+        "netWeight": "4.0 [lb_av]"
+      },
+      "temperature": { "indicator": "Refrigerated", "heatSensitive": false },
+      "ratingsAndReviews": { "averageOverallRating": 4, "totalReviewCount": 4 },
+      "nutritionInformation": [
+        {
+          "ingredientStatement": "Milk, Vitamin D3.",
+          "servingSize": {
+            "quantity": 8,
+            "unitOfMeasure": { "abbreviation": "fl oz", "code": "OZA", "name": "Fluid ounce (US)" }
+          },
+          "nutrients": [
+            {
+              "code": "K",
+              "description": "potassium",
+              "displayName": "Potassium",
+              "percentDailyIntake": 8,
+              "quantity": 370,
+              "precision": { "code": "APPROXIMATELY", "name": "Approximately" },
+              "unitOfMeasure": { "code": "MGM", "name": "Milligram" }
+            },
+            {
+              "code": "CHO-",
+              "description": "carbohydrate, total; method of determination unknown or variable",
+              "displayName": "Total Carbohydrate",
+              "percentDailyIntake": 4,
+              "quantity": 12,
+              "precision": { "code": "APPROXIMATELY", "name": "Approximately" },
+              "unitOfMeasure": { "code": "GRM", "name": "Gram" }
+            },
+            {
+              "code": "NA",
+              "description": "sodium",
+              "displayName": "Sodium",
+              "percentDailyIntake": 4,
+              "quantity": 105,
+              "precision": { "code": "APPROXIMATELY", "name": "Approximately" },
+              "unitOfMeasure": { "code": "MGM", "name": "Milligram" }
+            },
+            {
+              "code": "PRO-",
+              "description": "protein, total; method of determination unknown or variable",
+              "displayName": "Protein",
+              "quantity": 8,
+              "precision": { "code": "APPROXIMATELY", "name": "Approximately" },
+              "unitOfMeasure": { "code": "GRM", "name": "Gram" }
+            },
+            {
+              "code": "VITD",
+              "description": "vitamin D; calculated by summation of ergocalciferol and cholecalciferol",
+              "displayName": "Vitamin D",
+              "percentDailyIntake": 10,
+              "quantity": 2.5,
+              "precision": { "code": "APPROXIMATELY", "name": "Approximately" },
+              "unitOfMeasure": { "code": "MC", "name": "Microgram" }
+            },
+            {
+              "code": "CA",
+              "description": "calcium",
+              "displayName": "Calcium",
+              "percentDailyIntake": 20,
+              "quantity": 290,
+              "precision": { "code": "APPROXIMATELY", "name": "Approximately" },
+              "unitOfMeasure": { "code": "MGM", "name": "Milligram" }
+            },
+            {
+              "code": "FAT",
+              "description": "fat, total",
+              "displayName": "Total Fat",
+              "percentDailyIntake": 10,
+              "quantity": 8,
+              "precision": { "code": "APPROXIMATELY", "name": "Approximately" },
+              "unitOfMeasure": { "code": "GRM", "name": "Gram" }
+            },
+            {
+              "code": "FIBTSW",
+              "description": "fibre, total dietary; Wenlock modification",
+              "displayName": "Dietary Fiber",
+              "precision": { "code": "APPROXIMATELY", "name": "Approximately" },
+              "unitOfMeasure": { "code": "GRM", "name": "Gram" }
+            },
+            {
+              "code": "SUGAD",
+              "description": "sugar, added",
+              "displayName": "Added Sugar",
+              "precision": { "code": "APPROXIMATELY", "name": "Approximately" },
+              "unitOfMeasure": { "code": "GRM", "name": "Gram" }
+            },
+            {
+              "code": "SUGAR",
+              "description": "sugars, total",
+              "displayName": "Sugar",
+              "quantity": 12,
+              "precision": { "code": "APPROXIMATELY", "name": "Approximately" },
+              "unitOfMeasure": { "code": "GRM", "name": "Gram" }
+            },
+            {
+              "code": "FATRN",
+              "description": "fatty acids, total trans",
+              "displayName": "Trans Fat",
+              "precision": { "code": "APPROXIMATELY", "name": "Approximately" },
+              "unitOfMeasure": { "code": "GRM", "name": "Gram" }
+            },
+            {
+              "code": "CHOL-",
+              "description": "cholesterol; method of determination unknown or variable",
+              "displayName": "Cholesterol",
+              "percentDailyIntake": 11,
+              "quantity": 35,
+              "precision": { "code": "APPROXIMATELY", "name": "Approximately" },
+              "unitOfMeasure": { "code": "MGM", "name": "Milligram" }
+            },
+            {
+              "code": "ENER-",
+              "description": "energy; method of determination unknown or variable",
+              "displayName": "Calories",
+              "quantity": 150,
+              "precision": { "code": "APPROXIMATELY", "name": "Approximately" },
+              "unitOfMeasure": { "code": "E14", "name": "Kilocalorie (international table)" }
+            },
+            {
+              "code": "FASAT",
+              "description": "fatty acids, total saturated",
+              "displayName": "Saturated Fat",
+              "percentDailyIntake": 24,
+              "quantity": 5,
+              "precision": { "code": "APPROXIMATELY", "name": "Approximately" },
+              "unitOfMeasure": { "code": "GRM", "name": "Gram" }
+            },
+            {
+              "code": "FE",
+              "description": "iron, total",
+              "displayName": "Iron",
+              "precision": { "code": "APPROXIMATELY", "name": "Approximately" },
+              "unitOfMeasure": { "code": "MGM", "name": "Milligram" }
+            }
+          ],
+          "preparationState": { "code": "UNPREPARED", "name": "Unprepared" },
+          "servingsPerPackage": { "description": "8.0", "value": 8 },
+          "nutritionalRating": "52"
+        }
+      ]
+    },
+    {
+      "productId": "0001111041554",
+      "upc": "0001111041554",
+      "productPageURI": "/p/mountain-dairy-2-reduced-fat-milk-gallon/0001111041554?cid=dis.api.tpi_products-api_20240521_b:all_c:p_t:mealforgeai-bbck01wp",
+      "aisleLocations": [
+        {
+          "bayNumber": "50",
+          "description": "DAIRY",
+          "number": "100",
+          "numberOfFacings": "4",
+          "side": "R",
+          "shelfNumber": "1",
+          "shelfPositionInBay": "1"
+        },
+        {
+          "bayNumber": "49",
+          "description": "DAIRY",
+          "number": "100",
+          "numberOfFacings": "2",
+          "side": "R",
+          "shelfNumber": "1",
+          "shelfPositionInBay": "1"
+        }
+      ],
+      "brand": "Mountain Dairy",
+      "categories": ["Dairy"],
+      "countryOrigin": "UNITED STATES",
+      "description": "Mountain Dairy™ 2% Reduced Fat Milk Gallon",
+      "snapEligible": true,
+      "manufacturerDeclarations": [
+        "Live Naturally",
+        "Kosher",
+        "Egg Free",
+        "Fish Free",
+        "Free from Peanuts",
+        "Tree Nuts Free",
+        "Soy Free"
+      ],
+      "sweeteningMethods": [{ "code": "NONE", "name": "NONE" }],
+      "allergens": [
+        { "levelOfContainmentName": "Free from", "name": "Soybean and its Derivatives" },
+        { "levelOfContainmentName": "Free from", "name": "Peanuts and their derivates" },
+        { "levelOfContainmentName": "Free from", "name": "Crustaceans and their derivates" },
+        { "levelOfContainmentName": "Free from", "name": "Tree Nuts and Their Derivatives" },
+        { "levelOfContainmentName": "Free from", "name": "Eggs and their derivates" },
+        { "levelOfContainmentName": "Contains", "name": "Milk and its derivates" },
+        { "levelOfContainmentName": "Free from", "name": "Fish and their derivates" },
+        { "levelOfContainmentName": "Free from", "name": "Wheat and Their Derivatives" }
+      ],
+      "allergensDescription": "Contains Milk and its derivates. Free from Wheat and Their Derivatives,Crustaceans and their derivates,Eggs and their derivates,Fish and their derivates,Soybean and its Derivatives,Tree Nuts and Their Derivatives,Peanuts and their derivates.",
+      "organicClaimName": "NO",
+      "receiptDescription": "MTN DAIRY RF MILK",
+      "restrictions": {},
+      "images": [
+        {
+          "perspective": "back",
+          "sizes": [
+            {
+              "size": "xlarge",
+              "url": "https://www.kroger.com/product/images/xlarge/back/0001111041554"
+            },
+            {
+              "size": "large",
+              "url": "https://www.kroger.com/product/images/large/back/0001111041554"
+            },
+            {
+              "size": "medium",
+              "url": "https://www.kroger.com/product/images/medium/back/0001111041554"
+            },
+            {
+              "size": "small",
+              "url": "https://www.kroger.com/product/images/small/back/0001111041554"
+            },
+            {
+              "size": "thumbnail",
+              "url": "https://www.kroger.com/product/images/thumbnail/back/0001111041554"
+            }
+          ]
+        },
+        {
+          "perspective": "right",
+          "sizes": [
+            {
+              "size": "xlarge",
+              "url": "https://www.kroger.com/product/images/xlarge/right/0001111041554"
+            },
+            {
+              "size": "large",
+              "url": "https://www.kroger.com/product/images/large/right/0001111041554"
+            },
+            {
+              "size": "medium",
+              "url": "https://www.kroger.com/product/images/medium/right/0001111041554"
+            },
+            {
+              "size": "small",
+              "url": "https://www.kroger.com/product/images/small/right/0001111041554"
+            },
+            {
+              "size": "thumbnail",
+              "url": "https://www.kroger.com/product/images/thumbnail/right/0001111041554"
+            }
+          ]
+        },
+        {
+          "perspective": "front",
+          "featured": true,
+          "sizes": [
+            {
+              "size": "xlarge",
+              "url": "https://www.kroger.com/product/images/xlarge/front/0001111041554"
+            },
+            {
+              "size": "large",
+              "url": "https://www.kroger.com/product/images/large/front/0001111041554"
+            },
+            {
+              "size": "medium",
+              "url": "https://www.kroger.com/product/images/medium/front/0001111041554"
+            },
+            {
+              "size": "small",
+              "url": "https://www.kroger.com/product/images/small/front/0001111041554"
+            },
+            {
+              "size": "thumbnail",
+              "url": "https://www.kroger.com/product/images/thumbnail/front/0001111041554"
+            }
+          ]
+        },
+        {
+          "perspective": "left",
+          "sizes": [
+            {
+              "size": "xlarge",
+              "url": "https://www.kroger.com/product/images/xlarge/left/0001111041554"
+            },
+            {
+              "size": "large",
+              "url": "https://www.kroger.com/product/images/large/left/0001111041554"
+            },
+            {
+              "size": "medium",
+              "url": "https://www.kroger.com/product/images/medium/left/0001111041554"
+            },
+            {
+              "size": "small",
+              "url": "https://www.kroger.com/product/images/small/left/0001111041554"
+            },
+            {
+              "size": "thumbnail",
+              "url": "https://www.kroger.com/product/images/thumbnail/left/0001111041554"
+            }
+          ]
+        }
+      ],
+      "items": [
+        {
+          "itemId": "0001111041554",
+          "inventory": { "stockLevel": "HIGH" },
+          "favorite": false,
+          "fulfillment": {
+            "curbside": true,
+            "delivery": true,
+            "inStore": true,
+            "shipToHome": false
+          },
+          "price": {
+            "regular": 3.39,
+            "expirationDate": { "value": "9999-12-31T00:00:00Z", "timezone": "Z" },
+            "effectiveDate": { "value": "2026-11-27T13:33:36.872Z", "timezone": "Z" }
+          },
+          "size": "1 gal",
+          "soldBy": "UNIT"
+        }
+      ],
+      "itemInformation": {
+        "depth": "6.0",
+        "height": "10.0",
+        "width": "6.0",
+        "grossWeight": "8.0 [lb_av]",
+        "netWeight": "8.0 [lb_av]"
+      },
+      "temperature": { "indicator": "Refrigerated", "heatSensitive": false },
+      "ratingsAndReviews": { "averageOverallRating": 0, "totalReviewCount": 0 },
+      "nutritionInformation": null
+    }
+  ],
+  "meta": { "pagination": { "start": 0, "limit": 5, "total": 1000 } }
+}

@@ -90,7 +90,7 @@ function malformed(kind: 'product' | 'location', detail: string): TRPCError {
 function toPanel(panel: z.infer<typeof nutritionPanelSchema>): KrogerNutritionPanel {
   const servings = panel.servingsPerPackage;
   const servingsPerPackage =
-    typeof servings === 'number' ? servings : servings?.value ?? undefined;
+    typeof servings === 'number' ? servings : (servings?.value ?? undefined);
   const size = panel.servingSize;
   const result: KrogerNutritionPanel = {};
   if (panel.ingredientStatement !== undefined) {

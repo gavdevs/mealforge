@@ -93,10 +93,7 @@
       "indexes": {
         "grocery_items_plan_id_normalized_key_unique": {
           "name": "grocery_items_plan_id_normalized_key_unique",
-          "columns": [
-            "plan_id",
-            "normalized_key"
-          ],
+          "columns": ["plan_id", "normalized_key"],
           "isUnique": true
         }
       },
@@ -105,12 +102,8 @@
           "name": "grocery_items_plan_id_meal_plans_id_fk",
           "tableFrom": "grocery_items",
           "tableTo": "meal_plans",
-          "columnsFrom": [
-            "plan_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["plan_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -177,9 +170,7 @@
       "indexes": {
         "meal_plans_one_active": {
           "name": "meal_plans_one_active",
-          "columns": [
-            "status"
-          ],
+          "columns": ["status"],
           "isUnique": true,
           "where": "\"meal_plans\".\"status\" = 'active'"
         }
@@ -243,12 +234,8 @@
           "name": "meals_plan_id_meal_plans_id_fk",
           "tableFrom": "meals",
           "tableTo": "meal_plans",
-          "columnsFrom": [
-            "plan_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["plan_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -256,12 +243,8 @@
           "name": "meals_recipe_id_recipes_id_fk",
           "tableFrom": "meals",
           "tableTo": "recipes",
-          "columnsFrom": [
-            "recipe_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["recipe_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -331,12 +314,8 @@
           "name": "recipe_ingredients_recipe_id_recipes_id_fk",
           "tableFrom": "recipe_ingredients",
           "tableTo": "recipes",
-          "columnsFrom": [
-            "recipe_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["recipe_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }

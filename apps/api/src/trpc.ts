@@ -3,6 +3,7 @@
 // before any feature router, and the re-exports resolve through to it.
 
 import { groceryRouter } from './features/grocery/router';
+import { krogerRouter } from './features/kroger/router';
 import { plansRouter } from './features/plans/router';
 import { recipesRouter } from './features/recipes/router';
 import { publicProcedure, router } from './trpcInit';
@@ -19,6 +20,7 @@ export const appRouter = router({
   plans: plansRouter,
   recipes: recipesRouter,
   grocery: groceryRouter,
+  kroger: krogerRouter,
   // forge:feature-routers — the feature generator registers feature routers above this line
 });
 

@@ -3,6 +3,8 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 
 import type { Db } from '../db/client';
+import type { KrogerDeps } from '../features/kroger/service';
+import { createKrogerService, frequentItems } from '../features/kroger/service';
 import {
   activatePlan,
   completePlan,
@@ -50,8 +52,57 @@ function logRejection(tool: string, input: unknown, error: unknown): void {
 // A fresh server is created per request (stateless streamable-http), so
 // registration cost must stay trivial — these are thin wrappers over the
 // same service layer the web app's tRPC routers use.
-export function createMcpServer(db: Db): McpServer {
+export function createMcpServer(db: Db, krogerDeps?: KrogerDeps): McpServer {
   const server = new McpServer({ name: 'mealforge', version: '2.0.0' });
+  const kroger = createKrogerService(
+    krogerDeps ?? { env: process.env, fetch: (...args) => fetch(...args), now: Date.now },
+  );
+
+  server.registerTool(
+    'price_meal_plan',
+    {
+      title: 'Price the grocery list',
+      description:
+        'Estimate what the grocery list costs at Kroger shelf prices (store = the configured Smith\u2019s). ' +
+        'Prices are ESTIMATES per line and per plan — NOT a guaranteed total, and not a checkout price; ' +
+        'sale prices and stock change daily. This is a READ-ONLY tool: no cart write exists yet, nothing is pushed or ordered. ' +
+        'Prices the active plan by default, or the plan whose planId you pass (list_meal_plans shows ids). ' +
+        'Returns planSubtotal, extrasSubtotal, total (sum of the estimates), per-line matches with confidence, ' +
+        'leftover amounts, and an "unresolved" list of lines it could not price — offer those to the user for a pick. ' +
+        'Fails with a readable instruction when Kroger credentials or the store location are not configured.',
+      inputSchema: {
+        planId: z.union([z.number(), z.string()]).optional(),
+      },
+    },
+    async ({ planId }) => {
+      try {
+        return textResult(
+          await kroger.pricePlan(db, planId === undefined ? undefined : toInt(planId)),
+        );
+      } catch (error) {
+        logRejection('price_meal_plan', { planId }, error);
+        return errorResult(error);
+      }
+    },
+  );
+
+  server.registerTool(
+    'frequent_items',
+    {
+      title: 'List frequently bought groceries',
+      description:
+        'READ-ONLY: the most common grocery names across COMPLETED plans, with counts — useful for restock suggestions. ' +
+        'Manual extras and plans still upcoming or active are excluded. Returns [{name, count}], newest-weighted by count only.',
+      inputSchema: { limit: z.union([z.number(), z.string()]).optional() },
+    },
+    ({ limit }) => {
+      try {
+        return textResult(frequentItems(db, limit === undefined ? undefined : toInt(limit)));
+      } catch (error) {
+        return errorResult(error);
+      }
+    },
+  );
 
   server.registerTool(
     'push_meal_plan',

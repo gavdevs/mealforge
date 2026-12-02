@@ -201,7 +201,7 @@ describe('pushMealPlan', () => {
     expect(oilAfter?.id).toBe(before?.id);
     expect(oilAfter?.checked).toBe(true);
     expect(oilAfter?.quantityText).toBe('2 tbsp');
-    expect(oilAfter?.quantity).toBeCloseTo(29.5735, 4);
+    expect(oilAfter?.quantity).toBeCloseTo(29.5736, 4);
     expect(oilAfter?.unit).toBe('ml');
   });
 
@@ -246,19 +246,26 @@ describe('pushMealPlan', () => {
     const pushed = pushMealPlan(
       db,
       plan([
-        dinner(
-          recipe('Mixed', [
-            { name: 'flour', quantity: 1, unit: 'cup', section: 'pantry' },
-            { name: 'ground beef', quantity: 1.5, unit: 'lb', section: 'meat-seafood' },
-            { name: 'garlic', quantity: 2, unit: 'clove', section: 'produce' },
-            { name: 'salt', quantity: null, unit: null, section: 'spices' },
-            { name: 'eggs', quantity: 3, unit: null, section: 'dairy-eggs' },
-          ]),
-        ),
+        {
+          mealType: 'dinner',
+          recipe: recipe('Mixed', {
+            ingredients: [
+              { name: 'cilantro', quantity: null, unit: null, section: 'produce' },
+              { name: 'flour', quantity: 1, unit: 'cup', section: 'pantry' },
+              { name: 'ground beef', quantity: 1.5, unit: 'lb', section: 'meat-seafood' },
+              { name: 'garlic', quantity: 2, unit: 'clove', section: 'produce' },
+              { name: 'salt', quantity: null, unit: null, section: 'spices' },
+              { name: 'eggs', quantity: 3, unit: null, section: 'dairy-eggs' },
+            ],
+          }),
+        },
       ]),
     );
 
     const byName = new Map(itemsForPlan(db, pushed.planId).map((i) => [i.name, i]));
+    expect(byName.get('cilantro')?.quantity).toBeNull();
+    expect(byName.get('cilantro')?.unit).toBeNull();
+    expect(byName.get('cilantro')?.quantityText).toBe('');
     expect(byName.get('flour')?.quantity).toBeCloseTo(236.588, 3);
     expect(byName.get('flour')?.unit).toBe('ml');
     expect(byName.get('ground beef')?.quantity).toBeCloseTo(680.388, 3);

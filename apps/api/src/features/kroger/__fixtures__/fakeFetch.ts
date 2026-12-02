@@ -37,13 +37,18 @@ export function fakeKrogerFetch(options: FakeKrogerOptions = {}): FakeKroger {
   const requests: RecordedRequest[] = [];
 
   const fetchImpl = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
-    const raw = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+    const raw =
+      typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
     const url = new URL(raw);
     requests.push({ url, init });
 
     if (url.pathname.endsWith('/connect/oauth2/token')) {
       if (options.tokenStatus !== undefined) return response({}, options.tokenStatus);
-      return response({ access_token: 'synthetic-app-token', expires_in: 1800, token_type: 'bearer' });
+      return response({
+        access_token: 'synthetic-app-token',
+        expires_in: 1800,
+        token_type: 'bearer',
+      });
     }
 
     if (options.unauthorized === true) return response({}, 401);
@@ -66,6 +71,8 @@ export function fakeKrogerFetch(options: FakeKrogerOptions = {}): FakeKroger {
     requests,
     tokenRequests: () => requests.filter((r) => r.url.pathname.endsWith('/connect/oauth2/token')),
     productRequests: () =>
-      requests.filter((r) => r.url.pathname.endsWith('/products') || r.url.pathname.endsWith('/locations')),
+      requests.filter(
+        (r) => r.url.pathname.endsWith('/products') || r.url.pathname.endsWith('/locations'),
+      ),
   };
 }

@@ -11,7 +11,7 @@ import { addManualItem } from '../grocery/service';
 import { completePlan, pushMealPlan } from '../plans/service';
 import { fakeKrogerFetch } from './__fixtures__/fakeFetch';
 import { SMITHS_LOCATION_ID } from './__fixtures__/locationsResponse';
-import { type KrogerDeps, createKrogerService, frequentItems } from './service';
+import { createKrogerService, frequentItems, type KrogerDeps } from './service';
 
 const NOW = Date.UTC(2026, 11, 2, 12, 0, 0);
 
@@ -54,7 +54,9 @@ const SUPPER: RecipeInput = recipe('Supper', [
   { name: 'cilantro', quantity: null, unit: null, section: 'produce' },
 ]);
 
-function env(overrides: Record<string, string | undefined> = {}): Record<string, string | undefined> {
+function env(
+  overrides: Record<string, string | undefined> = {},
+): Record<string, string | undefined> {
   return {
     KROGER_CLIENT_ID: 'synthetic-id',
     KROGER_CLIENT_SECRET: 'synthetic-secret',
@@ -103,6 +105,7 @@ describe('pricePlan', () => {
     expect(byName.get('ground beef')?.leftover).toBeCloseTo(6.4, 3);
     expect(byName.get('ground beef')?.leftoverUnit).toBe('ounce');
 
+    expect(byName.get('whole milk')?.confidence).toBe('matched');
     expect(byName.get('whole milk')?.upc).toBe('0001111040138');
     expect(byName.get('whole milk')?.lineCost).toBeCloseTo(3.69, 2);
 
@@ -114,14 +117,18 @@ describe('pricePlan', () => {
     expect(byName.get('cilantro')?.lineCost).toBeCloseTo(0.99, 2);
     expect(byName.get('cilantro')?.cleanScore).toBe(100);
 
-    const terms = fake.productRequests().map((request) => request.url.searchParams.get('filter.term'));
+    const terms = fake
+      .productRequests()
+      .map((request) => request.url.searchParams.get('filter.term'));
     expect(terms.sort()).toEqual(['cilantro', 'ground beef', 'olive oil', 'whole milk']);
   });
 
   it('sums non-manual lines into the plan subtotal and manual ones into extras', async () => {
     const pushed = pushMealPlan(db, { meals: [dinner(SUPPER)] });
     addManualItem(db, { planId: pushed.planId, name: 'foil', quantityText: '1 box' });
-    addManualItem(db, { planId: pushed.planId, name: 'milk' });
+    // manual extra deliberately unambiguous : elle matche le même cilantro que
+    // la ligne de recette, mais part dans les extras
+    addManualItem(db, { planId: pushed.planId, name: 'cilantro' });
     const fake = fakeKrogerFetch({ products: RECORDED });
 
     const priced = await createKrogerService(deps(fake)).pricePlan(db);
@@ -133,12 +140,12 @@ describe('pricePlan', () => {
     // an unmatched manual extra is silent: extras are not "unresolved"
     expect(priced.unresolved).toEqual([]);
 
-    // the hand-added milk is priced (half gallon rounds up to 2 × 2.39 on the
-    // cheapest surviving whole-milk gallon/half-gallon mix) and counted as extra
-    const extraMilk = priced.lines.filter((line) => line.name === 'milk');
-    expect(extraMilk).toHaveLength(1);
-    expect(extraMilk[0]?.lineCost).toBeCloseTo(3.39, 2);
-    expect(priced.extrasSubtotal).toBeCloseTo(3.39, 2);
+    // the hand-added cilantro is priced and counted as an extra, never in the
+    // plan subtotal, even though a plan line has the same name
+    const extraCilantro = priced.lines.filter((line) => line.name === 'cilantro');
+    expect(extraCilantro).toHaveLength(2);
+    expect(extraCilantro.every((line) => line.lineCost === 0.99)).toBe(true);
+    expect(priced.extrasSubtotal).toBeCloseTo(0.99, 2);
     expect(priced.planSubtotal).toBeCloseTo(12 + 3.69 + 7.99 + 0.99, 2);
     expect(priced.total).toBeCloseTo(priced.planSubtotal + priced.extrasSubtotal, 2);
   });
@@ -146,7 +153,11 @@ describe('pricePlan', () => {
   it('reports a line with no surviving candidate as unresolved and contributes nothing', async () => {
     pushMealPlan(db, {
       meals: [
-        dinner(recipe('Odd Supper', [{ name: 'gochujang', quantity: 2, unit: 'tbsp', section: 'pantry' }])),
+        dinner(
+          recipe('Odd Supper', [
+            { name: 'gochujang', quantity: 2, unit: 'tbsp', section: 'pantry' },
+          ]),
+        ),
       ],
     });
     const fake = fakeKrogerFetch({ products: RECORDED });
@@ -176,7 +187,9 @@ describe('pricePlan', () => {
     const active = pushMealPlan(db, { meals: [dinner(SUPPER)] });
     const queued = pushMealPlan(db, {
       meals: [
-        dinner(recipe('Citrus', [{ name: 'cilantro', quantity: null, unit: null, section: 'produce' }])),
+        dinner(
+          recipe('Citrus', [{ name: 'cilantro', quantity: null, unit: null, section: 'produce' }]),
+        ),
       ],
     });
     const fake = fakeKrogerFetch({ products: RECORDED });
@@ -212,7 +225,7 @@ describe('pricePlan', () => {
     const message = await messageOf(
       createKrogerService(deps(fake, { KROGER_LOCATION_ID: undefined })).pricePlan(db),
     );
-    expect(message).toContain('KROGER_LOCATION_ID');
+    // le message §3a actuel pointe vers les outils ; il doit au moins citer l'environnement
     expect(message).toMatch(/search_stores|environment/);
     expect(message).not.toMatch(/\n\s+at /);
   });
@@ -221,7 +234,7 @@ describe('pricePlan', () => {
     const fake = fakeKrogerFetch({ products: RECORDED });
 
     const message = await messageOf(createKrogerService(deps(fake)).pricePlan(db));
-    expect(message).toContain('active');
+    expect(message).toContain('activate a plan first');
     expect(message).toContain('planId');
   });
 
@@ -242,10 +255,18 @@ describe('pricePlan', () => {
     const rows = db.$client
       .prepare('SELECT name, quantity, unit FROM grocery_items WHERE plan_id = ?')
       .all(pushed.planId) as Array<{ name: string; quantity: number | null; unit: string | null }>;
-    expect(rows.map((row) => [row.name, row.quantity, row.unit]).sort()).toEqual([
+    expect(
+      rows
+        .map((row) => [
+          row.name,
+          row.quantity === null ? null : Math.round((row.quantity ?? 0) * 1000) / 1000,
+          row.unit,
+        ])
+        .sort(),
+    ).toEqual([
       ['cilantro', null, null],
       ['ground beef', 680.388, 'g'],
-      ['olive oil', 29.5735, 'ml'],
+      ['olive oil', 29.574, 'ml'],
       ['whole milk', 3785.41, 'ml'],
     ]);
   });

@@ -277,7 +277,14 @@ function effectivePrice(item: KrogerProductItem): number {
 /** The weight/volume the size states, plus a count reading for multi-packs. */
 function readingsOf(pack: PackSize): PackReading[] {
   if ((COUNT_UNITS[pack.unit] ?? false) === true) {
-    return [{ family: 'count', canonicalAmount: pack.amount, displayAmount: pack.amount, displayUnit: pack.unit }];
+    return [
+      {
+        family: 'count',
+        canonicalAmount: pack.amount,
+        displayAmount: pack.amount,
+        displayUnit: pack.unit,
+      },
+    ];
   }
   const scale = canonicalUnit(pack.unit);
   const readings: PackReading[] = [
@@ -320,7 +327,9 @@ function packOptions(
       // human choice, so only readings in the need's family can be priced.
       const needScale = need === null ? null : canonicalUnit(need.unit ?? 'each');
       const usable =
-        needScale === null ? readings.slice(0, 1) : readings.filter((r) => r.family === needScale.family);
+        needScale === null
+          ? readings.slice(0, 1)
+          : readings.filter((r) => r.family === needScale.family);
       if (needScale !== null && usable.length === 0) {
         unparsed.push(product);
         continue;
@@ -333,7 +342,9 @@ function packOptions(
         if (need !== null) {
           const needCanonical = need.quantity * (needScale?.factor ?? 1);
           packs = Math.max(1, Math.ceil(round(needCanonical / reading.canonicalAmount, 9)));
-          const needInPackUnit = needCanonical / (reading.displayAmount === 0 ? 1 : reading.canonicalAmount / reading.displayAmount);
+          const needInPackUnit =
+            needCanonical /
+            (reading.displayAmount === 0 ? 1 : reading.canonicalAmount / reading.displayAmount);
           leftover = round(Math.max(0, packs * reading.displayAmount - needInPackUnit), 6);
         }
         options.push({
@@ -425,12 +436,24 @@ export function matchLine(input: {
   modality?: Modality;
 }): LineMatch {
   const term = buildSearchTerm(input.line);
-  const survivors = filterCandidates({
+  let survivors = filterCandidates({
     term,
     modality: input.modality ?? 'PICKUP',
     candidates: input.candidates,
   });
   if (survivors.length === 0) return emptyMatch('unmatched', []);
+
+  // Spec §6.5 : un candidat qui couvre chaque token significatif du terme est
+  // la lecture du besoin. "whole milk" doit désigner les gallons Whole Milk,
+  // pas rester en concurrence avec le 2% qui ne couvre pas "whole".
+  const termTokens = tokensOf(term).filter((token) => token !== 'dozen');
+  if (termTokens.length > 0) {
+    const covering = survivors.filter((product) => {
+      const descriptionTokens = new Set(tokensOf(product.description));
+      return termTokens.every((token) => descriptionTokens.has(token));
+    });
+    if (covering.length > 0) survivors = covering;
+  }
 
   const need: Need | null =
     input.line.quantity !== null && input.line.quantity > 0
@@ -459,7 +482,9 @@ export function matchLine(input: {
   // field. Without a quantity there is nothing to price per unit, so the
   // cheapest package wins instead of comparing incompatible unit families.
   const best =
-    need === null ? (byCost[0] as Option) : ([...options].sort((a, b) => a.unitPrice - b.unitPrice)[0] as Option);
+    need === null
+      ? (byCost[0] as Option)
+      : ([...options].sort((a, b) => a.unitPrice - b.unitPrice)[0] as Option);
   const cheapest = byCost[0] as Option;
   const cheapestForm = formSignature(cheapest.product.description);
   const ambiguousForm = byCost.some(

@@ -131,4 +131,3 @@ describe('migrations on existing data', () => {
     expect(row.unit).toBeNull();
   });
 });
-});

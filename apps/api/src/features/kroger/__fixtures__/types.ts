@@ -6,6 +6,7 @@ export type {
   KrogerLocation,
   KrogerProduct,
   KrogerProductItem,
+  KrogerTokenResponse,
   Modality,
   StockLevel,
 } from '../types';

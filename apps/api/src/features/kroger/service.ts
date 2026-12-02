@@ -13,11 +13,11 @@ import type { Db } from '../../db/client';
 import { groceryItems, mealPlans } from '../../db/schema';
 import { itemsForPlan } from '../grocery/service';
 import { getActivePlan, getPlan } from '../plans/service';
-import { type ProductCache, createProductCache } from './cache';
-import { type KrogerClient, createKrogerClient } from './client';
+import { createProductCache, type ProductCache } from './cache';
+import { createKrogerClient, type KrogerClient } from './client';
 import { readKrogerConfig, requireStoreSettings } from './config';
 import { pricePlan as sumPlanCost } from './cost';
-import { matchLine } from './match';
+import { buildSearchTerm, matchLine } from './match';
 import type {
   FrequentItem,
   GroceryLine,
@@ -114,9 +114,12 @@ export function createKrogerService(options: KrogerDeps): KrogerService {
     },
 
     async pricePlan(db: Db, planId?: number): Promise<PricedPlan> {
-      const plan = requirePlan(db, planId);
-      const store = requireStoreSettings(storeFromEnv(options.env));
+      // Config first (§3a): a misconfigured deployment must name the missing
+      // variable, not the plan it could not price. The store check comes
+      // second so each error names exactly one gap.
       const { cache } = pricingDeps();
+      const store = requireStoreSettings(storeFromEnv(options.env));
+      const plan = requirePlan(db, planId);
 
       const rows = itemsForPlan(db, plan.planId);
       const priced: PricedLine[] = [];
@@ -128,12 +131,10 @@ export function createKrogerService(options: KrogerDeps): KrogerService {
           quantity: row.quantity,
           unit: row.unit,
         };
-        const match = row.isManual
-          ? matchLine({ line, candidates: [] })
-          : matchLine({
-              line,
-              candidates: await cache.searchProducts(store.locationId, row.name.trim()),
-            });
+        const match = matchLine({
+          line,
+          candidates: await cache.searchProducts(store.locationId, buildSearchTerm(line)),
+        });
         priced.push(pricedLine(row.name, row.quantityText, row.isManual, match));
       }
 

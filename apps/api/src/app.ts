@@ -6,11 +6,17 @@ import { trpcServer } from '@hono/trpc-server';
 import { Hono } from 'hono';
 
 import type { Db } from './db/client';
+import type { KrogerDeps } from './features/kroger/service';
 import { createMcpServer } from './mcp/server';
 import { errorHandler } from './middleware/errorHandler';
 import { appRouter, type Context } from './trpc';
 
-export function buildApp(db: Db): Hono {
+export function buildApp(
+  db: Db,
+  krogerEnv: Record<string, string | undefined> = process.env,
+  krogerFetch: typeof fetch = (...args: Parameters<typeof fetch>) => fetch(...args),
+): Hono {
+  const krogerDeps: KrogerDeps = { env: krogerEnv, fetch: krogerFetch, now: Date.now };
   const app = new Hono();
 
   app.onError(errorHandler);
@@ -19,7 +25,7 @@ export function buildApp(db: Db): Hono {
   // request so concurrent LibreChat calls can't interleave.
   app.all('/mcp', async (c) => {
     const transport = new StreamableHTTPTransport();
-    await createMcpServer(db).connect(transport);
+    await createMcpServer(db, krogerDeps).connect(transport);
     return transport.handleRequest(c);
   });
 

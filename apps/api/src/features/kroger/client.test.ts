@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { fakeKrogerFetch } from './__fixtures__/fakeFetch';
-import { SMITHS_LOCATION_ID, locationsPayload } from './__fixtures__/locationsResponse';
+import { locationsPayload, SMITHS_LOCATION_ID } from './__fixtures__/locationsResponse';
 import { cilantroProducts, productsPayload } from './__fixtures__/productsResponse';
 import { createKrogerClient, parseLocation, parseProduct } from './client';
 import type { KrogerConfig } from './types';
@@ -59,13 +59,16 @@ describe('parseProduct (recorded payloads)', () => {
   it('tolerates a null nutritionInformation and an empty panel array', () => {
     const withoutPanel = cilantroProducts.find((p) => p.productId === '0087520800184');
     expect(withoutPanel?.nutritionInformation).toBeNull();
-    expect(parseProduct({ ...rawProductOf(withoutPanel), nutritionInformation: [] }).nutritionInformation)
-      .toEqual([]);
+    expect(
+      parseProduct({ ...rawProductOf(withoutPanel), nutritionInformation: [] })
+        .nutritionInformation,
+    ).toEqual([]);
   });
 });
 
 function rawProductOf(product: { productId: string } | undefined): Record<string, unknown> {
-  const raw = (productsPayload('products-cilantro.json') as { data: Record<string, unknown>[] }).data;
+  const raw = (productsPayload('products-cilantro.json') as { data: Record<string, unknown>[] })
+    .data;
   const match = raw.find((entry) => entry.productId === product?.productId);
   if (!match) throw new Error('fixture product missing from the recording');
   return match;

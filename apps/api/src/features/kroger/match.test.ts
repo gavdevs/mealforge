@@ -71,7 +71,9 @@ describe('filterCandidates', () => {
     const outOfStock = milkProducts.filter((p) =>
       p.items.some((i) => i.inventory.stockLevel === 'TEMPORARILY_OUT_OF_STOCK'),
     );
-    expect(outOfStock.map((p) => p.description)).toEqual(["Smith's™ 2% Reduced Fat Milk Half Gallon"]);
+    expect(outOfStock.map((p) => p.description)).toEqual([
+      "Smith's™ 2% Reduced Fat Milk Half Gallon",
+    ]);
 
     const kept = filterCandidates({
       term: 'milk',
@@ -86,7 +88,12 @@ describe('filterCandidates', () => {
     const pickupOnly = variant(firstGroundBeef, {
       productId: 'pickup-only',
       upc: 'pickup-only',
-      items: [{ ...(firstGroundBeef.items[0] as KrogerProduct['items'][number]), fulfillment: { inStore: true, curbside: false, delivery: true } }],
+      items: [
+        {
+          ...(firstGroundBeef.items[0] as KrogerProduct['items'][number]),
+          fulfillment: { inStore: true, curbside: false, delivery: true },
+        },
+      ],
     });
     const kept = filterCandidates({
       term: 'ground beef',
@@ -109,10 +116,22 @@ describe('filterCandidates', () => {
     });
 
     expect(
-      upcs(filterCandidates({ term: 'canned tomatoes', modality: 'PICKUP', candidates: [fresh, canned] })),
+      upcs(
+        filterCandidates({
+          term: 'canned tomatoes',
+          modality: 'PICKUP',
+          candidates: [fresh, canned],
+        }),
+      ),
     ).toEqual(['canned-tomatoes']);
     expect(
-      upcs(filterCandidates({ term: 'fresh tomatoes', modality: 'PICKUP', candidates: [canned, fresh] })),
+      upcs(
+        filterCandidates({
+          term: 'fresh tomatoes',
+          modality: 'PICKUP',
+          candidates: [canned, fresh],
+        }),
+      ),
     ).toEqual(['fresh-tomatoes']);
   });
 });
@@ -191,7 +210,9 @@ describe('matchLine pack math on recorded products', () => {
   it('uses the regular price when no promo field is present', () => {
     const offSale = oliveOilProducts[2] as KrogerProduct; // 25.36 fl oz, promo 7.99
     const noPromo = variant(offSale, {
-      items: [{ ...(offSale.items[0] as KrogerProduct['items'][number]), price: { regular: 9.49 } }],
+      items: [
+        { ...(offSale.items[0] as KrogerProduct['items'][number]), price: { regular: 9.49 } },
+      ],
     });
     const match = matchLine({ line: line('olive oil', 1, 'fl oz'), candidates: [noPromo] });
     expect(match.pricePromo).toBeNull();

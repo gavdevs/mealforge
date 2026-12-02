@@ -37,7 +37,12 @@ export function readKrogerConfig(env: Record<string, string | undefined>): Kroge
   const appUrl = env.APP_URL ?? DEFAULT_APP_URL;
   const redirectUri = env.KROGER_REDIRECT_URI ?? `${appUrl.replace(/\/+$/, '')}/kroger/callback`;
 
-  return { clientId, clientSecret, redirectUri };
+  return {
+    clientId,
+    clientSecret,
+    redirectUri,
+    baseUrl: env.KROGER_API_BASE ?? 'https://api.kroger.com/v1',
+  };
 }
 
 export function requireStoreSettings(settings: KrogerSettings | null): KrogerSettings {
